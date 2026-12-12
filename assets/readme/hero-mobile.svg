@@ -1,21 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="title desc">
-  <title id="title">MyP-M-A：完整 PRD、团队协作与 Vibe Coding</title>
-  <desc id="desc">从需求判断，到完整 PRD，再到开发承接与交付验收。团队协作交付产品定义；Vibe Coding 在确认后继续实现。正确性、证据与完整性优先。</desc>
-  <rect width="720" height="560" rx="16" fill="#0B1412"/>
-  <rect x="1" y="1" width="718" height="558" rx="15" fill="none" stroke="#2A3B36" stroke-width="2"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="42" y="60" fill="#F0B35B" font-size="24" font-weight="700">中文产品经理 SKILL</text>
-    <text x="42" y="144" fill="#F6F2E8" font-size="72" font-weight="750">MyP-M-A</text>
-    <text x="42" y="204" fill="#D4DED9" font-size="34" font-weight="650">从需求判断，到完整 PRD</text>
-    <text x="42" y="248" fill="#D4DED9" font-size="30">再到开发承接与交付验收</text>
-    <g transform="translate(42 280)">
-      <rect width="222" height="48" rx="6" fill="#352A18" stroke="#F0B35B"/>
-      <circle cx="24" cy="24" r="6" fill="#F0B35B"/>
-      <text x="44" y="33" fill="#F6F2E8" font-size="25" font-weight="700">v0.43 Stable</text>
-    </g>
-    <line x1="42" y1="360" x2="678" y2="360" stroke="#2A3B36" stroke-width="2"/>
-    <text x="42" y="408" fill="#75D4B4" font-size="28" font-weight="650">团队协作：产品定义 → 团队承接</text>
-    <text x="42" y="454" fill="#F0B35B" font-size="28" font-weight="650">Vibe Coding：确认后继续实现</text>
-    <text x="42" y="516" fill="#A8BBB3" font-size="27">正确性 · 证据 · 完整性优先</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="808" viewBox="0 0 720 808" role="img" aria-labelledby="title desc">
+  <title id="title">MyP-M-A：写清需求，按证据验收</title>
+  <desc id="desc">ClipNote 合成案例：128 项自动测试通过，实测配置未保存，升级保留配置仍需验证，暂不可发布。</desc>
+  <rect width="720" height="808" rx="18" fill="#0B1B17"/>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="42" y="68" font-size="27" font-weight="640" fill="#77EBB6">中文产品经理 Skill   /   Vibe Coding</text>
+    <text x="42" y="176" font-size="92" font-weight="760" fill="#FAFAF1">MyP-M-A</text>
+    <text x="42" y="252" font-size="43" font-weight="700" fill="#FAFAF1">写清需求，按证据验收</text>
+    <text x="42" y="308" font-size="30" font-weight="470" fill="#C1D3CC">从一份 PRD 到一次发布判断</text>
+    <path d="M42 348 L678 348" stroke="#39534B" stroke-width="2"/>
+    <text x="42" y="407" font-size="26" font-weight="560" fill="#A2C0B3">ClipNote v1.2   /   合成验收示例</text>
+    <text x="42" y="472" font-size="37" font-weight="700" fill="#FAFAF1">128 项测试通过，能发布吗？</text>
+    <path d="M42 508 L678 508" stroke="#39534B" stroke-width="2"/>
+    <rect x="42" y="535" width="6" height="27" rx="3" fill="#77EBB6"/>
+    <text x="64" y="559" font-size="31" font-weight="650" fill="#77EBB6">通过</text>
+    <text x="232" y="559" font-size="30" font-weight="500" fill="#FAFAF1">候选包可启动</text>
+    <path d="M42 588 L678 588" stroke="#39534B" stroke-width="2"/>
+    <rect x="42" y="615" width="6" height="27" rx="3" fill="#FFA598"/>
+    <text x="64" y="639" font-size="31" font-weight="650" fill="#FFA598">未通过</text>
+    <text x="232" y="639" font-size="30" font-weight="500" fill="#FAFAF1">提示保存成功，配置仍是旧值</text>
+    <path d="M42 668 L678 668" stroke="#39534B" stroke-width="2"/>
+    <rect x="42" y="695" width="6" height="27" rx="3" fill="#F4C276"/>
+    <text x="64" y="719" font-size="31" font-weight="650" fill="#F4C276">待验证</text>
+    <text x="232" y="719" font-size="30" font-weight="500" fill="#FAFAF1">升级后能否保留配置</text>
   </g>
 </svg>

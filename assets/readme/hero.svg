@@ -1,70 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
-  <title id="title">MyP-M-A v0.43 Stable 面向团队协作与 Vibe Coding 的中文产品工作流</title>
-  <desc id="desc">MyP-M-A 让团队协作型和 Vibe Coding 型交付共享同一份产品事实、范围、状态、指标和验收合同。</desc>
-
-  <rect width="1200" height="460" rx="20" fill="#0B1412"/>
-  <rect x="1" y="1" width="1198" height="458" rx="19" fill="none" stroke="#2A3B36" stroke-width="2"/>
-
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="56" y="58" fill="#F0B35B" font-size="17" font-weight="700">TEAM WORK · VIBE CODING · 中文优先</text>
-    <text x="56" y="142" fill="#F6F2E8" font-size="68" font-weight="750">MyP-M-A</text>
-    <text x="56" y="190" fill="#D4DED9" font-size="27" font-weight="650">从需求判断，到完整 PRD 与交付验收</text>
-    <text x="56" y="232" fill="#9FB2AA" font-size="20">为团队写清需求，也为 Agent 留下明确的下一步</text>
-    <text x="56" y="264" fill="#9FB2AA" font-size="20">正确性、证据与完整性优先</text>
-
-    <g transform="translate(56 302)">
-      <rect width="206" height="44" rx="6" fill="#352A18" stroke="#F0B35B"/>
-      <circle cx="22" cy="22" r="5" fill="#F0B35B"/>
-      <text x="38" y="29" fill="#F6F2E8" font-size="18" font-weight="700">v0.43 Stable</text>
-    </g>
-
-    <g transform="translate(56 370)">
-      <rect width="150" height="52" rx="6" fill="#111F1B" stroke="#2A3B36"/>
-      <text x="16" y="33" fill="#D4DED9" font-size="21" font-weight="650">完整需求</text>
-    </g>
-    <g transform="translate(218 370)">
-      <rect width="150" height="52" rx="6" fill="#111F1B" stroke="#2A3B36"/>
-      <text x="16" y="33" fill="#D4DED9" font-size="21" font-weight="650">职责清晰</text>
-    </g>
-    <g transform="translate(380 370)">
-      <rect width="150" height="52" rx="6" fill="#111F1B" stroke="#2A3B36"/>
-      <text x="16" y="33" fill="#D4DED9" font-size="21" font-weight="650">证据验收</text>
-    </g>
-
-    <line x1="620" y1="38" x2="620" y2="422" stroke="#2A3B36" stroke-width="2"/>
-
-    <g transform="translate(662 46)">
-      <text x="0" y="18" fill="#A8BBB3" font-size="20" font-weight="700">同一份产品事实，两种交付深度</text>
-
-      <g transform="translate(0 46)">
-        <rect width="480" height="98" rx="8" fill="#132721" stroke="#39BC91" stroke-width="2"/>
-        <text x="20" y="30" fill="#75D4B4" font-size="14" font-weight="700">SHARED PRODUCT CONTRACT</text>
-        <text x="20" y="60" fill="#F6F2E8" font-size="22" font-weight="750">共享产品合同</text>
-        <text x="20" y="84" fill="#A8BBB3" font-size="19">事实 · 范围 · 状态 · 指标 · 验收</text>
-      </g>
-
-      <path d="M240 144 V170 M112 170 H368 M112 170 V186 M368 170 V186" fill="none" stroke="#526A61" stroke-width="2"/>
-
-      <g transform="translate(0 186)">
-        <rect width="226" height="130" rx="8" fill="#111F1B" stroke="#39BC91"/>
-        <rect x="16" y="16" width="74" height="28" rx="4" fill="#17382F"/>
-        <text x="53" y="36" text-anchor="middle" fill="#75D4B4" font-size="14" font-weight="700">team_pm</text>
-        <text x="16" y="72" fill="#F6F2E8" font-size="20" font-weight="750">团队协作型</text>
-        <text x="16" y="99" fill="#A8BBB3" font-size="18">产品定义 → 团队承接</text>
-        <text x="16" y="121" fill="#A8BBB3" font-size="16">默认 · 不猜物理实现</text>
-      </g>
-
-      <g transform="translate(254 186)">
-        <rect width="226" height="130" rx="8" fill="#211C13" stroke="#F0B35B"/>
-        <rect x="16" y="16" width="104" height="28" rx="4" fill="#352A18"/>
-        <text x="68" y="36" text-anchor="middle" fill="#F0B35B" font-size="14" font-weight="700">vibe_coding</text>
-        <text x="16" y="72" fill="#F6F2E8" font-size="20" font-weight="750">全流程型</text>
-        <text x="16" y="99" fill="#D8C7AA" font-size="18">产品定义 → 实现验证</text>
-        <text x="16" y="121" fill="#D8C7AA" font-size="16">显式授权 · 继续落地</text>
-      </g>
-
-      <rect x="0" y="338" width="480" height="42" rx="6" fill="#0F1B18" stroke="#2A3B36"/>
-      <text x="240" y="365" text-anchor="middle" fill="#D4DED9" font-size="18" font-weight="650">模式改变职责深度，不改变已经确认的事实</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="422" viewBox="0 0 1200 422" role="img" aria-labelledby="title desc">
+  <title id="title">MyP-M-A：写清需求，按证据验收</title>
+  <desc id="desc">ClipNote 合成案例：128 项自动测试通过，实测配置未保存，升级保留配置仍需验证，暂不可发布。</desc>
+  <rect width="1200" height="422" rx="18" fill="#0B1B17"/>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="54" y="86" font-size="19" font-weight="640" fill="#77EBB6">中文产品经理 Skill   /   Vibe Coding</text>
+    <text x="54" y="188" font-size="80" font-weight="760" fill="#FAFAF1">MyP-M-A</text>
+    <text x="54" y="265" font-size="34" font-weight="700" fill="#FAFAF1">写清需求，按证据验收</text>
+    <text x="54" y="318" font-size="23" font-weight="470" fill="#C1D3CC">从一份 PRD 到一次发布判断</text>
+    <path d="M516 58 L516 364" stroke="#39534B" stroke-width="2"/>
+    <text x="562" y="75" font-size="19" font-weight="560" fill="#A2C0B3">ClipNote v1.2   /   合成验收示例</text>
+    <text x="562" y="134" font-size="32" font-weight="700" fill="#FAFAF1">128 项测试通过，能发布吗？</text>
+    <path d="M562 168 L1146 168" stroke="#39534B" stroke-width="2"/>
+    <rect x="562" y="191" width="6" height="21" rx="3" fill="#77EBB6"/>
+    <text x="584" y="210" font-size="24" font-weight="650" fill="#77EBB6">通过</text>
+    <text x="742" y="210" font-size="24" font-weight="500" fill="#FAFAF1">候选包可启动</text>
+    <path d="M562 233 L1146 233" stroke="#39534B" stroke-width="2"/>
+    <rect x="562" y="256" width="6" height="21" rx="3" fill="#FFA598"/>
+    <text x="584" y="275" font-size="24" font-weight="650" fill="#FFA598">未通过</text>
+    <text x="742" y="275" font-size="24" font-weight="500" fill="#FAFAF1">提示保存成功，配置仍是旧值</text>
+    <path d="M562 298 L1146 298" stroke="#39534B" stroke-width="2"/>
+    <rect x="562" y="321" width="6" height="21" rx="3" fill="#F4C276"/>
+    <text x="584" y="340" font-size="24" font-weight="650" fill="#F4C276">待验证</text>
+    <text x="742" y="340" font-size="24" font-weight="500" fill="#FAFAF1">升级后能否保留配置</text>
   </g>
 </svg>
