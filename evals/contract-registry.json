@@ -427,7 +427,8 @@
     {
       "contract_id": "metric-four-counts",
       "source_file": "references/data-analysis.md",
-      "routes": ["/idea", "/prd"],
+      "related_source_files": ["references/review.md", "references/acceptance.md", "references/local-memory-diagnostics.md"],
+      "routes": ["/idea", "/prd", "/review", "/acceptance"],
       "risk": "critical",
       "stable_evals": [31],
       "challenge_evals": [],
@@ -667,6 +668,7 @@
     {
       "contract_id": "acceptance-item-summary-consistency",
       "source_file": "references/acceptance.md",
+      "related_source_files": ["references/local-memory-diagnostics.md"],
       "routes": ["/acceptance"],
       "risk": "critical",
       "stable_evals": [101],

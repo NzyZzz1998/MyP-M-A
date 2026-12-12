@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 import evaluation_collection as collection
+import evaluation_verdict as verdict
 
 
 class CollectionTests(unittest.TestCase):
@@ -80,6 +81,154 @@ class CollectionTests(unittest.TestCase):
         self.flush()
         self.assertNotEqual(first, collection.normalize(self.root)["cases"][0]["input_sha256"])
 
+    def test_compare_separates_rubric_input_and_evidence_changes(self):
+        old = collection.normalize(self.root)
+        self.assertEqual(verdict.compare(old, old)["aligned"], ["unit:1"])
+        self.case.update(expectations=["Other"])
+        self.flush()
+        self.assertEqual(verdict.compare(old, collection.normalize(self.root))["changed"],
+                         {"unit:1": ["checks"]})
+        self.case.update(prompt="Changed")
+        self.config["evidence_contract"]["decision"] = "new"
+        self.flush()
+        self.assertEqual(verdict.compare(old, collection.normalize(self.root))["changed"],
+                         {"unit:1": ["input", "checks", "evidence"]})
+        legacy = {**old, "schema_version": 1, "evidence_sha256": {}}
+        self.assertFalse(verdict.compare(legacy, old)["aligned"])
+
+    def finished_case(self, answer="A usable answer"):
+        dest = self.base / "run"
+        collection.prepare(self.root, "unit:1", dest)
+        collection.time_event(dest, "start")
+        (dest / "response.md").write_text(answer, encoding="utf-8")
+        collection.time_event(dest, "finish")
+        return dest, collection.normalize(self.root)
+
+    def test_verdict_requires_full_coverage_without_averaging(self):
+        self.case["expectations"] = ["a", "b", "c", "d"]
+        self.flush()
+        dest, index = self.finished_case()
+        form = verdict.template(dest, index)
+        for row, state in zip(form["items"], ["pass", "fail", "disputed", "unverified"]):
+            row.update(status=state, reason="Different claims require review", dimension="correctness")
+            if state in {"pass", "fail"}:
+                row.update(quote="usable answer")
+        result = verdict.check(dest, index, form)
+        self.assertEqual(result["counts"], {"pass": 1, "fail": 1, "disputed": 1, "unverified": 1})
+        self.assertEqual(result["by_dimension"]["correctness"], result["counts"])
+        self.assertNotIn("score", result)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verdict.check(dest, index, {**form, "review_policy_sha256": "0" * 64})
+        rows = form["items"]
+        for changed in (rows[1:], rows + rows[:1], [rows[1], *rows[1:]], [{**rows[0], "quote":"unseen"}, *rows[1:]]):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verdict.check(dest, index, {**form, "items": changed})
+        (dest / "response.md").write_text("another answer")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verdict.check(dest, index, form)
+
+    def test_label_is_scored_from_boolean_not_a_word_in_reason(self):
+        self.config["sources"][0]["default_kind"] = "trigger_probe"
+        self.flush([{"id": 1, "query": "Question", "should_trigger": False}])
+        dest, index = self.finished_case('{"should_trigger":true,"reason":"false positive"}')
+        form = verdict.template(dest, index)
+        self.assertEqual(verdict.check(dest, index, form)["counts"]["fail"], 1)
+        form["items"][0]["status"] = "pass"
+        with self.assertRaises(ValueError):
+            verdict.check(dest, index, form)
+
+    def test_extra_findings_stay_outside_the_frozen_denominator(self):
+        dest, index = self.finished_case()
+        form = verdict.template(dest, index)
+        form["items"][0].update(status="pass", quote="answer", reason="Matches criterion", dimension="format")
+        self.assertEqual(verdict.check(dest, index, form)["extra_review"], "not_reviewed")
+        form["extra_review"] = [{"status":"fail", "dimension":"correctness", "quote":"usable",
+                                 "reason":"Contradicted by supplied facts"}]
+        result = verdict.check(dest, index, form)
+        self.assertEqual(result["counts"]["pass"], 1)
+        self.assertEqual(result["counts"]["fail"], 0)
+        self.assertEqual(result["extra_review"][0]["status"], "fail")
+        form["extra_review"][0]["quote"] = "invented"
+        with self.assertRaisesRegex(ValueError, "extra review"):
+            verdict.check(dest, index, form)
+
+    def test_file_case_cannot_close_from_prose(self):
+        self.config["sources"][0]["default_kind"] = "file_task"
+        self.flush()
+        dest, index = self.finished_case()
+        form = verdict.template(dest, index)
+        row = form["items"][0]
+        row.update(status="pass", basis="answer", reason="Text alone", dimension="evidence", quote="answer")
+        with self.assertRaises(ValueError):
+            verdict.check(dest, index, form)
+        row.update(status="unverified", quote="", reason="Missing file")
+        self.assertEqual(verdict.check(dest, index, form)["counts"]["unverified"], 1)
+
+    def test_legacy_evidence_requires_original_config(self):
+        old = collection.normalize(self.root)
+        legacy = {k: v for k, v in old.items() if k != "evidence_sha256"}
+        self.assertEqual(verdict.with_evidence(legacy, self.root / collection.CONFIG), old)
+        self.config["evidence_contract"]["decision"] = "different"
+        self.flush()
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            verdict.with_evidence(legacy, self.root / collection.CONFIG)
+
+    def test_file_quote_and_tool_payload_not_argument(self):
+        self.config["sources"][0]["default_kind"] = "file_task"
+        self.case.update(files=["a.md"], fixture_files={"a.md": "body"}, expectations=["file", "readback"])
+        self.flush()
+        dest, index = self.finished_case()
+        task = collection.read_json(dest / "task.json")
+        collection.checkpoint(dest, 1)
+        export = self.base / "trace.json"
+        collection.write_json(export, {**task, "schema_version": 1, "scope": "read", "turn": 1,
+            "calls": [{"call_id":"1","name":"read","arguments":"argument"}],
+            "results": [{"call_id":"1","payload":"body","truncated":False}]})
+        collection.capture_receipts(dest, 1, export)
+        form = verdict.template(dest, index)
+        for row, basis, name in zip(form["items"], ["file", "result"], ["project/a.md", "tool-receipts/source.json#1"]):
+            row.update(status="pass", basis=basis, reason="Matching body", dimension="evidence",
+                       source="evidence/turn-1/" + name, quote="body")
+        self.assertEqual(verdict.check(dest, index, form)["counts"]["pass"], 2)
+        with self.assertRaisesRegex(ValueError, "preserved evidence"):
+            verdict.check(dest, index, {**form, "items": [form["items"][0], {
+                **form["items"][1], "basis": "file", "source": "evidence/turn-1/project/a.md"}]})
+        form["items"][1]["quote"] = "argument"
+        with self.assertRaisesRegex(ValueError, "Untraceable"):
+            verdict.check(dest, index, form)
+        form["items"][1].update(basis="absence", quote="body")
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            verdict.check(dest, index, form)
+        (dest / "evidence/turn-1/project/a.md").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "file changed"):
+            verdict.check(dest, index, form)
+
+    def test_multiturn_cannot_skip_a_checkpoint(self):
+        self.case.update(turns=["Follow-up question"])
+        self.config["sources"][0]["default_kind"] = "multi_turn"
+        self.flush()
+        dest, index = self.finished_case()
+        collection.checkpoint(dest, 1)
+        form = verdict.template(dest, index)
+        form["items"][0].update(status="unverified", basis="file", dimension="evidence",
+                                reason="No second checkpoint")
+        self.assertIn("evidence/turn-2/checkpoint", verdict.check(dest, index, form)["missing_evidence"])
+
+    def test_modified_rubric_and_incorrect_trigger_reason_are_not_accepted(self):
+        self.config["sources"][0]["default_kind"] = "trigger_probe"
+        self.flush([{"id": 1, "query": "Question", "should_trigger": False}])
+        dest = self.base / "run"
+        collection.prepare(self.root, "unit:1", dest)
+        collection.time_event(dest, "start")
+        for reason in [None, False, [], "TODO", " "]:
+            collection.write_json(dest / "response.md", {"should_trigger": True, "reason": reason})
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "prediction"):
+                collection.time_event(dest, "finish")
+        path = dest / "_controller/grading.json"
+        collection.write_json(path, {**collection.read_json(path), "should_trigger": True})
+        with self.assertRaisesRegex(ValueError, "identity"):
+            collection.time_event(dest, "finish")
+
     def test_future_turns_and_checks_not_exposed(self):
         self.case["turns"] = ["SECRET next turn", "SECRET last turn"]
         self.config["sources"][0]["overrides"] = {"1": "multi_turn"}
@@ -124,6 +273,44 @@ class CollectionTests(unittest.TestCase):
         collection.write_json(self.root / "evals/unit-evals.json", [{"query": "Question", "should_trigger": False}])
         task = collection.prepare(self.root, "unit:1", self.base / "run")
         self.assertNotIn("should_trigger", task)
+        first = collection.normalize(self.root)["cases"][0]
+        self.assertEqual(first["checks_count"], 1)
+        self.assertNotIn("checks_sha256", task)
+        collection.write_json(self.root / "evals/unit-evals.json", [{"query": "Question", "should_trigger": True}])
+        second = collection.normalize(self.root)["cases"][0]
+        self.assertEqual(first["input_sha256"], second["input_sha256"])
+        self.assertNotEqual(first["checks_sha256"], second["checks_sha256"])
+
+    def test_non_trigger_check_sets_are_nonempty_and_unique(self):
+        for checks in ([], ["A", " A "], ["A", "A"]):
+            with self.subTest(checks=checks):
+                self.flush([{**self.case, "expectations": checks}])
+                with self.assertRaisesRegex(ValueError, "checks"):
+                    collection.normalize(self.root)
+
+    def test_receipts_preserve_short_answers_and_bind_the_attempt(self):
+        dest = self.base / "run"
+        task = collection.prepare(self.root, "unit:1", dest)
+        start = collection.time_event(dest, "start")
+        collection.write_json(dest / "start.json", {**start, "run_id": "other"})
+        (dest / "response.md").write_text("订单号、小票号", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            collection.time_event(dest, "finish")
+        collection.write_json(dest / "start.json", start)
+        finish = collection.time_event(dest, "finish")
+        self.assertEqual(finish["run_id"], task["run_id"])
+        self.assertEqual(finish["input_sha256"], task["input_sha256"])
+        self.assertEqual(finish["semantic_validity"], "requires_independent_grading")
+        self.assertEqual(finish["checks_sha256"], collection.normalize(self.root)["cases"][0]["checks_sha256"])
+
+    def test_blank_and_placeholder_are_not_answers(self):
+        dest = self.base / "run"
+        collection.prepare(self.root, "unit:1", dest)
+        collection.time_event(dest, "start")
+        for answer in ("  ", "...", "TODO", "【待填写】", "\u200b"):
+            (dest / "response.md").write_text(answer, encoding="utf-8")
+            with self.subTest(answer=answer), self.assertRaisesRegex(ValueError, "placeholder"):
+                collection.time_event(dest, "finish")
 
     def test_integration_cannot_be_prose_execution(self):
         self.config["sources"][0]["default_kind"] = "integration"
@@ -142,9 +329,17 @@ class CollectionTests(unittest.TestCase):
     def test_current_repository_complete(self):
         root = Path(__file__).resolve().parent.parent
         ledger = collection.normalize(root)
-        self.assertEqual(ledger["summary"]["cases"], 252)
-        self.assertEqual(ledger["summary"]["kinds"]["multi_turn"], 1)
-        self.assertEqual(ledger["summary"]["kinds"]["integration"], 7)
+        owned = {f"{c['suite']}:{c['id']}": c["expectation_count"]
+                 for c in collection.read_json(root / "evals/eval-inventory.json")["cases"]}
+        self.assertEqual({c["uid"]: c["checks_count"] for c in ledger["cases"]
+                          if c["tier"] in {"formal", "trigger"}}, owned)
+        self.assertEqual(ledger["summary"]["cases"], sum(s["count"] for s in ledger["sources"]))
+        self.assertEqual(ledger["summary"]["trigger_labels"], ledger["summary"]["kinds"]["trigger_probe"])
+        self.assertEqual(ledger["summary"]["checks"],
+                         ledger["summary"]["text_checks"] + ledger["summary"]["trigger_labels"])
+        self.assertEqual(ledger["summary"]["cases"] - ledger["summary"]["model_cases_per_configuration"],
+                         len(collection.read_json(root / collection.CONFIG)["integration_evidence"]))
+        self.assertEqual(collection.read_json(root / "evals/evaluation-collection-index.json"), ledger)
 
     def test_checkpoint_keeps_actual_bytes_and_old_turn(self):
         self.case.update(files=["a.md"], fixture_files={"a.md": "before"})

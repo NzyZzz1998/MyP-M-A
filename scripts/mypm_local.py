@@ -5,6 +5,7 @@ is local and project-bound. No transcripts, automatic installation, or telemetry
 """
 
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -28,6 +29,15 @@ EVENTS = {"session_started", "memory_recalled", "memory_written", "memory_failed
 OUTCOMES = {"passed", "failed", "partial", "unknown", "pending", "skipped"}
 CATEGORIES = {"fact", "scope", "evidence", "completeness", "role_boundary",
               "repetition", "tool", "memory", "authorization", "none"}
+DELIVERY_FIELDS = {
+    "delivery_kind": {"plan", "report", "document", "prototype", "analysis", "handoff", "other"},
+    "delivery_status": {"delivered", "partial", "blocked", "pending"},
+    "subject_kind": {"plan", "document", "feature", "data", "artifact", "mixed", "other"},
+    "subject_verdict": {"passed", "partial", "failed", "pending", "not_tested", "mixed"},
+}
+CORRECTIONS = {"error", "scope_change", "new_evidence", "unknown"}
+TASK_COUNTERS = {"route_selected": "routes", "user_correction": "corrections", "rework": "reworks"}
+ATTEMPT_FIELDS = ("routes", "deliveries", "corrections", "reworks", "other_events")
 ORIGINS = {"agent_reported", "user_reported", "agent_inferred"}
 TOKEN = re.compile(r"[a-zA-Z0-9_.:/-]{1,120}\Z")
 SECRET = re.compile(r"(?i)(sk-[a-z0-9_-]{12,}|-----BEGIN .*PRIVATE KEY|"
@@ -109,7 +119,8 @@ def load_config(root, override=None):
 
 
 def active(cfg, name):
-    return cfg.get(name, {}).get("mode", "off") == ("auto" if name == "memory" else "local")
+    block = cfg.get(name, {})
+    return block.get("consent") is True and block.get("mode") == ("auto" if name == "memory" else "local")
 
 
 @contextmanager
@@ -172,14 +183,29 @@ def evidence(root, refs):
             raise LocalError("source_changed")
 
 
+def check_dimensions(payload):
+    kind = payload.get("event_type")
+    for key, values in DELIVERY_FIELDS.items():
+        if key in payload and (kind != "delivery_completed" or not isinstance(payload[key], str)
+                               or payload[key] not in values):
+            raise LocalError("invalid_delivery_field")
+    if "subject_verdict" in payload and "subject_kind" not in payload:
+        raise LocalError("subject_kind_required")
+    if "correction_kind" in payload and (kind != "user_correction"
+                                         or not isinstance(payload["correction_kind"], str)
+                                         or payload["correction_kind"] not in CORRECTIONS):
+        raise LocalError("invalid_correction_kind")
+
+
 def event(cfg, payload, internal=False):
     if not active(cfg, "diagnostics"):
         return {"status": "disabled"}
     allowed = {"event_id", "task_id", "attempt_id", "event_type", "origin", "outcome",
                "category", "entry", "delivery_mode", "model", "effort", "duration_ms",
-               "source_refs", "synthetic"}
+               "source_refs", "synthetic", "correction_kind", *DELIVERY_FIELDS}
     if not isinstance(payload, dict) or set(payload) - allowed:
         raise LocalError("unknown_event_fields")
+    check_dimensions(payload)
     for key in ("event_id", "task_id", "attempt_id"):
         checked_token(payload.get(key))
     if payload.get("event_type") not in EVENTS or payload.get("outcome") not in OUTCOMES:
@@ -340,6 +366,24 @@ def save_checked(cfg, payload, state):
             "identifier": cfg["memory"]["identifier"], "diagnostics": log}
 
 
+@contextmanager
+def report_database(cfg):
+    # A missing project has no observations. Reporting must not initialize storage.
+    root = Path(cfg["data_root"]).resolve()
+    path = root / "runtime" / cfg["project_id"] / "local.sqlite3"
+    if path.resolve() != path:
+        raise LocalError("database_outside_project")
+    if not path.is_file():
+        yield None
+        return
+    db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=2)
+    try:
+        db.execute("PRAGMA query_only=ON")
+        yield db
+    finally:
+        db.close()
+
+
 def report(cfg):
     if not active(cfg, "diagnostics"):
         return {"status": "disabled"}
@@ -347,9 +391,12 @@ def report(cfg):
     event_ids, tasks, synthetic = [], set(), 0
     dimensions = ("skill_version", "runtime_sha256", "entry", "model", "effort",
                   "origin", "event_type", "category", "outcome")
-    with database(cfg) as db:
-        for record in db.execute("SELECT body FROM events ORDER BY rowid"):
+    with report_database(cfg) as db:
+        records = () if db is None else db.execute("SELECT body FROM events ORDER BY rowid")
+        for record in records:
             row = json.loads(record[0])
+            if row["project_id"] != cfg["project_id"]:
+                raise LocalError("database_project_mismatch")
             if row["synthetic"]:
                 synthetic += 1
                 continue
@@ -366,6 +413,116 @@ def report(cfg):
             "event_ids": event_ids,
             "limits": ["No correctness or satisfaction score inferred from events.",
                        "Self-reports are not host observations; missing metrics stay unknown."]}
+
+
+def task_report(cfg, summary_only=False):
+    if not active(cfg, "diagnostics"):
+        return {"status": "disabled"}
+    with report_database(cfg) as db:
+        if db is None:
+            return summarize_tasks((), cfg["project_id"], storage="missing", summary_only=summary_only)
+        cursor = db.execute("SELECT body FROM events ORDER BY rowid")
+        return summarize_tasks((json.loads(body) for body, in cursor), cfg["project_id"],
+                               summary_only=summary_only)
+
+
+def coverage_bucket(counts):
+    if counts["routes"]:
+        return "both" if counts["deliveries"] else "route_only"
+    return "delivery_only" if counts["deliveries"] else "neither"
+
+
+def summarize_tasks(rows, project_id, storage="present", summary_only=False):
+    """Stream a project's rows in insertion order without retaining full event payloads."""
+    tasks = {}
+    excluded = {"synthetic": 0, "memory": 0, "host": 0}
+    counts = {"events": 0, "deliveries": 0, "attempts": 0}
+    dimensions = {field: Counter() for field in DELIVERY_FIELDS}
+    for seq, row in enumerate(rows):
+        if row["project_id"] != project_id:
+            raise LocalError("database_project_mismatch")
+        kind = row["event_type"]
+        if row["synthetic"]:
+            excluded["synthetic"] += 1
+            continue
+        if kind.startswith("memory_") or kind == "session_started":
+            excluded["host" if kind == "session_started" else "memory"] += 1
+            continue
+        if kind not in EVENTS or row["outcome"] not in OUTCOMES:
+            raise LocalError("invalid_event")
+        check_dimensions(row)
+        # The writer emits UTC ISO timestamps. Row order breaks ties even for corrections.
+        at = (row["recorded_at"], seq)
+        counts["events"] += 1
+        key = row["task_id"]
+        if key not in tasks:
+            tasks[key] = {"task_id": key, "attempts": 0, "routes": 0, "deliveries": 0, "entries": [],
+                          "corrections": 0, "correction_kinds": {}, "reworks": 0,
+                          "first_outcome": None, "last_outcome": None, "last_delivery": (),
+                          "last_followup": (),
+                          "history": [], "attempt_summary": {}}
+        task = tasks[key]
+        entry = row.get("entry")
+        if entry and entry not in task["entries"]:
+            task["entries"].append(entry)
+        attempt = row["attempt_id"]
+        per_attempt = task["attempt_summary"]
+        if attempt not in per_attempt:
+            counts["attempts"] += 1
+            task["attempts"] += 1
+            per_attempt[attempt] = dict.fromkeys(ATTEMPT_FIELDS, 0)
+        if kind == "delivery_completed":
+            counts["deliveries"] += 1
+            task["deliveries"] += 1
+            for field, totals in dimensions.items():
+                totals[row.get(field, "unrecorded")] += 1
+            per_attempt[attempt]["deliveries"] += 1
+            if at > task["last_delivery"]:
+                task["last_delivery"] = at
+                task["last_outcome"] = row["outcome"]
+            if not summary_only:
+                task["history"].append({name: row.get(name) for name in
+                                        ("recorded_at", "attempt_id", "outcome", *DELIVERY_FIELDS)})
+        elif kind in TASK_COUNTERS:
+            counter = TASK_COUNTERS[kind]
+            task[counter] += 1
+            per_attempt[attempt][counter] += 1
+            task["last_followup"] = max(at, task["last_followup"])
+            if kind == "user_correction":
+                reasons = task["correction_kinds"]
+                reason = row.get("correction_kind", "unknown")
+                reasons[reason] = reasons.get(reason, 0) + 1
+        else:
+            per_attempt[attempt]["other_events"] += 1
+
+    coverage = {"both": 0, "route_only": 0, "delivery_only": 0, "neither": 0}
+    attempt_coverage = coverage.copy()
+    patterns = Counter()
+    last = Counter()
+    summary = Counter(dict.fromkeys((*TASK_COUNTERS.values(), "pending_followup", "unlabeled"), 0))
+    for task in tasks.values():
+        task["pending_followup"] = task.pop("last_followup") > task.pop("last_delivery")
+        if task["history"]:
+            task["history"].sort(key=lambda item: item["recorded_at"])
+            task["first_outcome"] = task["history"][0]["outcome"]
+        last[task["last_outcome"] or "no_delivery"] += 1
+        for counter in TASK_COUNTERS.values():
+            summary[counter] += task[counter]
+        summary["pending_followup"] += task["pending_followup"]
+        summary["unlabeled"] += not task["entries"]
+        coverage[coverage_bucket(task)] += 1
+        for counters in task["attempt_summary"].values():
+            attempt_coverage[coverage_bucket(counters)] += 1
+            patterns[tuple(counters[field] for field in ATTEMPT_FIELDS)] += 1
+    return {"status": "ok" if tasks else "no_observations", "storage": storage, **counts,
+            "distinct_tasks": len(tasks), "coverage": coverage, "excluded": excluded,
+            "attempt_coverage": attempt_coverage,
+            "attempt_patterns": [{**dict(zip(ATTEMPT_FIELDS, pattern)), "attempts": n}
+                                 for pattern, n in sorted(patterns.items())],
+            "last_outcomes": dict(last), "summary": dict(summary),
+            "delivery_dimensions": {field: dict(totals) for field, totals in dimensions.items()},
+            **({} if summary_only else {"tasks": list(tasks.values())}),
+            "limits": ["Last delivery is an observation, not closure or an independent skill grade."]}
 
 
 def hook(cfg, payload):
@@ -410,12 +567,15 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stdin.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "recall", "save", "event", "report", "hook"])
+    parser.add_argument("action", choices=["status", "recall", "save", "event", "report", "task-report", "hook"])
     parser.add_argument("--project-root", required=True)
     parser.add_argument("--memory-mode", choices=sorted(MODES))
     parser.add_argument("--session", default=os.environ.get("CODEX_THREAD_ID"))
     parser.add_argument("--input", help="JSON payload file; otherwise stdin for save/event/hook")
+    parser.add_argument("--summary-only", action="store_true", help="Omit per-task histories in task-report")
     args = parser.parse_args()
+    if args.summary_only and args.action != "task-report":
+        parser.error("--summary-only requires task-report")
     try:
         cfg = load_config(args.project_root, args.memory_mode)
         if args.action == "status":
@@ -423,8 +583,8 @@ def main():
                       "configured": "project_id" in cfg, "model_api_calls": 0}
         elif args.action == "recall":
             result = recall(cfg, args.session)
-        elif args.action == "report":
-            result = report(cfg)
+        elif args.action in ("report", "task-report"):
+            result = report(cfg) if args.action == "report" else task_report(cfg, args.summary_only)
         else:
             # Opt-out is checked before reading payloads, especially private transcripts.
             enabled = active(cfg, "memory") if args.action == "save" else active(cfg, "diagnostics")

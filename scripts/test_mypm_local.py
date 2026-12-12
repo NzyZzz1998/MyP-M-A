@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -18,7 +19,7 @@ class LocalTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        self.base = Path(self.temp.name).resolve()
         self.root = self.base / "project"
         self.root.mkdir()
         self.data = self.base / "private"
@@ -336,6 +337,305 @@ class LocalTests(unittest.TestCase):
                 local.event(self.cfg, {**self.sample_event(), field: "must not persist"})
         self.assertFalse(self.data.exists())
 
+    def directory_alias(self, link, target):
+        if os.name == "nt":
+            # Directory junctions need no elevated symbolic-link privilege.
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            self.addCleanup(link.rmdir)
+        else:
+            link.symlink_to(target, target_is_directory=True)
+
+    def test_alias_and_real_project_paths_share_config_but_reject_escaping_link(self):
+        self.config()
+        alias = self.base / "alias"
+        outside = self.root / "outside"
+        private = self.base / "private"
+        private.mkdir()
+        self.directory_alias(alias, self.root)
+        self.directory_alias(outside, private)
+        (private / "external.md").write_bytes(self.source.read_bytes())
+        for path in (alias, self.root):
+            cfg = local.load_config(path)
+            self.assertEqual(Path(cfg["project_root"]), self.root)
+            local.evidence(Path(cfg["project_root"]), [self.source_ref()])
+            with self.assertRaisesRegex(local.LocalError, "outside_project"):
+                local.evidence(Path(cfg["project_root"]), [{**self.source_ref(), "path": "outside/external.md"}])
+
+    def test_reports_reject_redirected_project_database(self):
+        other = {**self.cfg, "project_id": "second"}
+        local.event(other, self.sample_event())
+        runtime = self.data / "runtime"
+        self.directory_alias(runtime / "demo", runtime / "second")
+        with patch.object(local.sqlite3, "connect", side_effect=AssertionError("database opened")):
+            for read in (local.report, local.task_report):
+                with self.assertRaisesRegex(local.LocalError, "database_outside_project"):
+                    read(self.cfg)
+
+    def test_reports_read_only_file_and_revocation(self):
+        self.config()
+        local.event(self.cfg, self.sample_event())
+        db = self.data / "runtime/demo/local.sqlite3"
+        self.addCleanup(db.chmod, db.stat().st_mode)
+        db.chmod(0o444)
+        before = (db.stat().st_mtime_ns, db.read_bytes())
+        for read in (local.report, local.task_report):
+            self.assertEqual(read(local.load_config(self.root))["events"], 1)
+        self.assertEqual(list(db.parent.iterdir()), [db])
+        self.assertEqual(before, (db.stat().st_mtime_ns, db.read_bytes()))
+        self.cfg["diagnostics"] = {"mode": "off", "consent": False}
+        self.config()
+        with patch.object(local.sqlite3, "connect", side_effect=AssertionError("database opened")):
+            for read in (local.report, local.task_report):
+                self.assertEqual(read(local.load_config(self.root)), {"status": "disabled"})
+
+    def test_reports_never_initialize_or_access_disabled_storage(self):
+        with patch.object(local.sqlite3, "connect", side_effect=AssertionError("database opened")):
+            self.assertEqual(local.report(self.cfg)["events"], 0)
+            result = local.task_report(self.cfg)
+            self.assertEqual(result["status"], "no_observations")
+            self.assertEqual(result["storage"], "missing")
+            self.assertEqual(result["delivery_dimensions"], {key: {} for key in local.DELIVERY_FIELDS})
+            self.assertEqual(result["summary"]["corrections"], 0)
+            self.assertFalse(self.data.exists())
+            self.assertEqual(local.task_report(local.load_config(self.root)), {"status": "disabled"})
+            self.cfg["diagnostics"]["consent"] = False
+            self.assertEqual(local.task_report(self.cfg), {"status": "disabled"})
+
+    def record(self, seq, kind, result="unknown", task="a", attempt="x", **extra):
+        payload = {**self.sample_event(), "event_id": str(seq), "event_type": kind,
+                   "outcome": result, "task_id": task, "attempt_id": attempt, **extra}
+        return local.event(self.cfg, payload)
+
+    def test_task_view_keeps_attempts_and_history_separate(self):
+        self.record(1, "route_selected", "passed", entry="/prd")
+        self.record(2, "delivery_completed", "failed")
+        self.record(3, "delivery_completed", "partial")
+        self.record(4, "delivery_completed", "failed", attempt="y")
+        self.record(5, "user_correction", attempt="z")
+        self.record(6, "route_selected", task="b")
+        self.record(7, "delivery_completed", "passed", task="c")
+        self.record(8, "delivery_completed", "passed", task="d", synthetic=True)
+        local.observe(self.cfg, "memory_written", "test")
+        self.record(9, "session_started", task="d")
+        result = local.task_report(self.cfg)
+        self.assertEqual(result["excluded"], {"synthetic": 1, "memory": 1, "host": 1})
+        self.assertEqual((result["events"], result["distinct_tasks"], result["attempts"],
+                          result["deliveries"]), (7, 3, 5, 4))
+        self.assertEqual(result["coverage"], {"both": 1, "route_only": 1, "delivery_only": 1, "neither": 0})
+        self.assertEqual(result["last_outcomes"], {"failed": 1, "passed": 1, "no_delivery": 1})
+        self.assertEqual(result["summary"], {"routes": 2, "corrections": 1, "reworks": 0,
+                                             "pending_followup": 2, "unlabeled": 2})
+        a, b, c = result["tasks"]
+        self.assertEqual([x["outcome"] for x in a["history"]], ["failed", "partial", "failed"])
+        self.assertEqual((a["attempts"], a["corrections"], a["reworks"]), (3, 1, 0))
+        self.assertTrue(a["pending_followup"])
+        self.assertIsNone(b["last_outcome"])
+        self.assertEqual(c["routes"], 0)
+        self.assertEqual(local.report(self.cfg)["events"], 9)
+        self.assertNotIn("status.md", json.dumps(result))
+        self.cfg["project_id"] = "second"
+        self.record(10, "delivery_completed", "pending")
+        second = local.task_report(self.cfg)
+        self.assertEqual(second["distinct_tasks"], 1)
+        self.assertNotEqual(second["tasks"][0]["task_id"], a["task_id"])
+
+    def test_attempt_patterns_preserve_missing_ends_and_repeated_delivery(self):
+        self.record(1, "route_selected")
+        self.record(2, "delivery_completed")
+        self.record(3, "delivery_completed")
+        self.record(4, "route_selected", task="b")
+        self.record(5, "delivery_completed", task="b", attempt="y")
+        self.record(6, "user_correction", attempt="z")
+        self.record(7, "tool_failed", attempt="w")
+        self.record(8, "route_selected", attempt="r")
+        self.record(9, "route_selected", attempt="r")
+        self.record(10, "rework", attempt="r")
+        self.record(11, "delivery_completed", task="c")
+        self.record(12, "session_started", attempt="z")
+        self.record(13, "delivery_completed", attempt="w", synthetic=True)
+        brief = local.task_report(self.cfg, summary_only=True)
+        self.assertEqual(brief["coverage"]["both"], 2)
+        self.assertEqual(brief["attempt_coverage"],
+                         {"both": 1, "route_only": 2, "delivery_only": 2, "neither": 2})
+        patterns = brief["attempt_patterns"]
+        self.assertEqual([(p["routes"], p["deliveries"], p["corrections"], p["reworks"],
+                           p["other_events"], p["attempts"]) for p in patterns], [
+            (0, 0, 0, 0, 1, 1), (0, 0, 1, 0, 0, 1), (0, 1, 0, 0, 0, 2),
+            (1, 0, 0, 0, 0, 1), (1, 2, 0, 0, 0, 1), (2, 0, 0, 1, 0, 1)])
+        self.assertEqual(sum(p["attempts"] for p in patterns), brief["attempts"])
+        self.assertEqual(sum(p["attempts"] * p["deliveries"] for p in patterns), brief["deliveries"])
+        self.assertEqual(brief, {k: v for k, v in local.task_report(self.cfg).items() if k != "tasks"})
+
+    def test_empty_attempt_patterns_do_not_initialize_storage(self):
+        brief = local.task_report(self.cfg, summary_only=True)
+        self.assertEqual(brief["attempt_patterns"], [])
+        self.assertEqual(sum(brief["attempt_coverage"].values()), 0)
+        self.assertFalse(self.data.exists())
+
+    def test_task_report_excludes_non_business_only_project(self):
+        self.record(1, "delivery_completed", synthetic=True)
+        local.observe(self.cfg, "memory_recalled", "test")
+        self.record(2, "session_started")
+        report = local.task_report(self.cfg)
+        self.assertEqual(report["status"], "no_observations")
+        self.assertEqual(report["storage"], "present")
+        self.assertEqual(report["tasks"], [])
+        self.assertEqual(report["excluded"], {"synthetic": 1, "host": 1, "memory": 1})
+
+    def test_task_summary_command_omits_task_details(self):
+        self.config()
+        self.record(1, "rework")
+        output = io.StringIO()
+        with patch("sys.argv", ["mypm_local.py", "task-report", "--project-root", str(self.root),
+                                "--summary-only"]), patch("sys.stdout", output):
+            self.assertEqual(local.main(), 0)
+        report = json.loads(output.getvalue())
+        self.assertNotIn("tasks", report)
+        self.assertEqual(report["summary"]["reworks"], 1)
+        self.assertEqual(report["last_outcomes"], {"no_delivery": 1})
+
+    def test_task_view_uses_event_time_then_rowid_and_does_not_infer_rework(self):
+        self.record(1, "delivery_completed", "partial")
+        self.record(2, "route_selected", "passed")
+        self.record(3, "delivery_completed", "passed")
+        self.record(4, "route_selected", attempt="y")
+        self.record(5, "rework", task="b")
+        with local.database(self.cfg) as db:
+            for i, body in db.execute("SELECT rowid, body FROM events").fetchall():
+                row = json.loads(body)
+                row["recorded_at"] = "2026-12-01T00:00:0%d+00:00" % (1 if i == 2 else 2)
+                db.execute("UPDATE events SET body=? WHERE rowid=?", (json.dumps(row), i))
+        a, b = local.task_report(self.cfg)["tasks"]
+        self.assertEqual((a["first_outcome"], a["last_outcome"]), ("partial", "passed"))
+        self.assertTrue(a["pending_followup"])
+        self.assertEqual((a["reworks"], b["reworks"]), (0, 1))
+
+    def test_unordered_deliveries_and_followups_are_ordered_by_time_then_row(self):
+        self.record(1, "delivery_completed", "failed")
+        self.record(2, "user_correction", "pending")
+        self.record(3, "delivery_completed", "passed")
+        self.record(4, "delivery_completed", "partial")
+        with local.database(self.cfg) as db:
+            rows = [json.loads(body) for body, in db.execute("SELECT body FROM events ORDER BY rowid")]
+        for row, sec in zip(rows, (2, 1, 2, 0)):
+            row["recorded_at"] = f"2026-12-01T00:00:0{sec}+00:00"
+        view = local.summarize_tasks(rows, "demo")
+        task = view["tasks"][0]
+        self.assertEqual([h["outcome"] for h in task["history"]], ["partial", "failed", "passed"])
+        self.assertEqual((task["first_outcome"], task["last_outcome"]), ("partial", "passed"))
+        self.assertFalse(task["pending_followup"])
+        self.assertEqual(local.summarize_tasks(rows, "demo", summary_only=True),
+                         {k: v for k, v in view.items() if k != "tasks"})
+
+    def test_summary_uses_business_tasks_not_host_sessions_or_bare_attempt_ids(self):
+        self.record(1, "route_selected")
+        self.record(2, "delivery_completed", "partial")
+        self.record(3, "user_correction", attempt="y")
+        self.record(4, "delivery_completed", "passed", attempt="y")
+        self.record(5, "route_selected", task="b")
+        full = local.task_report(self.cfg)
+        brief = local.task_report(self.cfg, summary_only=True)
+        self.assertEqual(brief, {k: v for k, v in full.items() if k != "tasks"})
+        self.assertEqual((brief["events"], brief["distinct_tasks"], brief["attempts"]), (5, 2, 3))
+        self.assertEqual(brief["last_outcomes"], {"passed": 1, "no_delivery": 1})
+        self.assertEqual(brief["summary"]["reworks"], 0)
+        self.cfg["project_id"] = "second"
+        self.record(6, "delivery_completed", "failed")
+        self.record(7, "delivery_completed", "passed", task="b", synthetic=True)
+        self.record(8, "session_started", "passed", task="c")
+        second = local.task_report(self.cfg, summary_only=True)
+        self.assertEqual((second["events"], second["distinct_tasks"], second["attempts"]), (1, 1, 1))
+        self.assertEqual(second["last_outcomes"], {"failed": 1})
+        self.assertEqual(second["coverage"]["delivery_only"], 1)
+        self.assertEqual(second["excluded"], {"memory": 0, "host": 1, "synthetic": 1})
+
+    def test_legacy_and_split_results_can_coexist(self):
+        self.record(1, "delivery_completed", "passed")
+        fields = dict(delivery_kind="report", delivery_status="delivered",
+                      subject_kind="data", subject_verdict="failed")
+        self.record(2, "delivery_completed", "failed", **fields)
+        self.assertEqual(self.record(2, "delivery_completed", "failed", **fields)["status"], "duplicate")
+        self.record(3, "delivery_completed", "passed", delivery_kind="plan",
+                    delivery_status="delivered", subject_kind="feature", subject_verdict="not_tested")
+        self.record(4, "user_correction", correction_kind="scope_change")
+        self.record(5, "delivery_completed", "pending", subject_kind="feature", subject_verdict="pending")
+        report = local.task_report(self.cfg)
+        task = report["tasks"][0]
+        old, data, plan, pending = task["history"]
+        self.assertIsNone(old["subject_verdict"])
+        self.assertIsNone(old["delivery_status"])
+        for key, value in fields.items():
+            self.assertEqual(data[key], value)
+        self.assertEqual(plan["subject_verdict"], "not_tested")
+        self.assertEqual(pending["subject_verdict"], "pending")
+        self.assertIsNone(pending["delivery_status"])
+        self.assertEqual(report["delivery_dimensions"], {
+            "delivery_kind": {"unrecorded": 2, "report": 1, "plan": 1},
+            "delivery_status": {"unrecorded": 2, "delivered": 2},
+            "subject_kind": {"unrecorded": 1, "data": 1, "feature": 2},
+            "subject_verdict": {"unrecorded": 1, "failed": 1, "not_tested": 1, "pending": 1},
+        })
+        self.assertEqual(report["delivery_dimensions"], local.task_report(self.cfg, True)["delivery_dimensions"])
+        self.assertFalse(task["pending_followup"])
+        self.assertEqual(task["correction_kinds"], {"scope_change": 1})
+        self.assertEqual(task["reworks"], 0)
+        self.assertEqual(local.report(self.cfg)["events"], 5)
+
+    def test_environment_blocked_and_unconfirmed_are_distinct_from_failure(self):
+        self.record(1, "delivery_completed", "pending", delivery_kind="report",
+                    delivery_status="delivered", subject_kind="feature", subject_verdict="not_tested")
+        self.record(2, "delivery_completed", "pending", delivery_kind="plan",
+                    delivery_status="blocked", subject_kind="mixed", subject_verdict="pending")
+        self.record(3, "delivery_completed", "partial", delivery_kind="report",
+                    delivery_status="delivered", subject_kind="mixed", subject_verdict="mixed")
+        summary = local.task_report(self.cfg, summary_only=True)
+        self.assertEqual(summary["last_outcomes"], {"partial": 1})
+        dimensions = summary["delivery_dimensions"]
+        self.assertEqual(dimensions["subject_verdict"], {"not_tested": 1, "pending": 1, "mixed": 1})
+        self.assertEqual(dimensions["delivery_status"], {"delivered": 2, "blocked": 1})
+
+    def test_split_fields_reject_unscoped_verdicts_and_free_text(self):
+        for kind, fields in [
+            ("route_selected", {"subject_kind": "feature"}),
+            ("delivery_completed", {"correction_kind": "scope_change"}),
+            ("delivery_completed", {"subject_verdict": "passed"}),
+            ("delivery_completed", {"subject_kind": "feature", "subject_verdict": "user quote"}),
+            ("delivery_completed", {"delivery_kind": "private text"}),
+            ("delivery_completed", {"delivery_status": ["delivered"]}),
+            ("user_correction", {"correction_kind": "private text"}),
+        ]:
+            with self.subTest(fields=fields), self.assertRaises(local.LocalError):
+                self.record(1, kind, **fields)
+        self.assertFalse(self.data.exists())
+
+    def test_task_report_read_only_and_closed_on_error(self):
+        self.record(1, "route_selected")
+        dbfile = self.data / "runtime/demo/local.sqlite3"
+        before = dbfile.read_bytes()
+        connect, connections = sqlite3.connect, []
+        def track(*args, **kwargs):
+            self.assertTrue(kwargs["uri"])
+            self.assertTrue(args[0].endswith("?mode=ro"))
+            connections.append(connect(*args, **kwargs))
+            return connections[-1]
+        with patch.object(local.sqlite3, "connect", side_effect=track):
+            local.report(self.cfg)
+            local.task_report(self.cfg)
+            with patch.object(local.json, "loads", side_effect=ValueError("injected")):
+                with self.assertRaises(ValueError):
+                    local.task_report(self.cfg)
+        self.assertEqual(before, dbfile.read_bytes())
+        self.assertEqual(len(connections), 3)
+        for db in connections:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.execute("SELECT 1")
+        with local.database(self.cfg) as db:
+            data = json.loads(db.execute("SELECT body FROM events").fetchone()[0])
+            db.execute("UPDATE events SET body=?", (json.dumps({**data, "project_id": "other"}),))
+        with self.assertRaisesRegex(local.LocalError, "project"):
+            local.task_report(self.cfg)
+
     def test_event_duplicate_and_conflict(self):
         payload = self.sample_event()
         self.assertEqual(local.event(self.cfg, payload)["status"], "recorded")
@@ -364,7 +664,7 @@ class LocalTests(unittest.TestCase):
 
     def test_report_streams_rows_without_fetchall(self):
         local.event(self.cfg, self.sample_event())
-        original = local.database
+        original = local.report_database
         class Cursor:
             def __iter__(self):
                 return iter(self.cursor)
@@ -381,8 +681,9 @@ class LocalTests(unittest.TestCase):
                 result = Connection()
                 result.db = db
                 yield result
-        with patch.object(local, "database", streaming):
+        with patch.object(local, "report_database", streaming):
             self.assertEqual(local.report(self.cfg)["events"], 1)
+            self.assertEqual(local.task_report(self.cfg)["events"], 1)
 
     def test_external_event_cannot_impersonate_host(self):
         with self.assertRaisesRegex(local.LocalError, "observation_origin"):

@@ -41,6 +41,7 @@ python <skill>/scripts/mypm_local.py recall --project-root <项目根> --session
 python <skill>/scripts/mypm_local.py save --project-root <项目根> --input <本地脱敏阶段载荷.json>
 python <skill>/scripts/mypm_local.py event --project-root <项目根> --input <本地诊断事件.json>
 python <skill>/scripts/mypm_local.py report --project-root <项目根>
+python <skill>/scripts/mypm_local.py task-report --project-root <项目根> --summary-only
 ```
 
 适配器仅使用 Basic Memory 官方 CLI 的本地路由；不调用模型 API、不复制认证、不因断连切换到其他记忆提供者。MCP 断连时可使用已授权的同一提供者 CLI，须如实说明通道，不能说原 MCP 已修好。
@@ -93,6 +94,29 @@ Codex 需要用户审核并信任 hook 定义，配置落盘不等于执行成�
 - 达到 10000 条事件后停止新增并报告容量问题，不静默删除；清理、保留期和导出另行确认。
 
 日志关闭不删除历史；report 在关闭时也不扫描旧数据。双关闭时除读取配置外不访问记忆、不创建运行数据库、不注入上下文。关闭后不得安排后台补采。
+
+### 交付和验收分开记
+
+保留原 `outcome`。新端在已有的 `delivery_completed` 上按证据附加下列枚举，不单独加事件、不重复问用户。无依据省略字段；旧记录缺值显示 null，禁止从旧 outcome 回填。旧端不支持扩展字段时只用原载荷，不能重发已经成功的事件。
+
+| 字段 | 允许值 | 记录对象 |
+|---|---|---|
+| delivery_kind | plan / report / document / prototype / analysis / handoff / other | 本轮委托的产物 |
+| delivery_status | delivered / partial / blocked / pending | 这份产物是否交付 |
+| subject_kind | plan / document / feature / data / artifact / mixed / other | 评估的对象 |
+| subject_verdict | passed / partial / failed / pending / not_tested / mixed | 该对象的结论；必须同时提供 subject_kind。未实测用 not_tested，待补证用 pending；多个不同结论不压成通过 |
+
+例如方案交付但功能没测：`plan + delivered`，`feature + not_tested`。对账报告完成且发现数据不符：`report + delivered`，`data + failed`。两者均不是 Skill 正确性评分。只有 `user_correction` 可附 `correction_kind`：明确改错 error、需求调整 scope_change、补证 new_evidence、原因未知 unknown。只有实际返工才另记 rework。
+
+### 查看本项目的任务
+
+两条报表只读已授权的现有库，缺库不初始化，查询结束关闭连接。`report` 沿用事件分组，组内任务数不可相加。`task-report` 排除合成、宿主启动和记忆事件并分列数量。优先用 `--summary-only` 查看汇总；只在本地确需复盘时去掉该参数，查看散列标识、尝试、交付历史和纠正分类，不输出附件路径。已关闭为 disabled；no_observations 表示没有观测，不推断未使用，storage 区分缺库 missing 和已有库 present。
+
+在本项目内按 task_id 归并，再在每个任务内按 attempt_id 归并。按记录时间、同库 rowid 排序，只取交付事件的首末结果，保留中间变化。没有交付记 no_delivery；新入口、纠正或返工之后未见交付记 pending_followup，不靠相邻时间拼接任务。末次结果不是业务终态，未标入口保留未知；次数不代表错误率或满意度。
+
+`last_outcomes` 按任务数末次交付结果；`delivery_dimensions` 按每一次交付分别汇总四个维度，每个维度的分母均为 deliveries，未记录单列 unrecorded。例：同一任务先交方案、再交报告，任务只计一次，交付计两次；不能把四个维度相加。
+
+`coverage` 看任务，`attempt_coverage` 看同一次尝试是否同时记录入口和交付。一次只记入口、另一次只记交付，任务有两端但两次尝试都不完整。`attempt_patterns` 按每次尝试的入口、交付、纠正、返工和其他业务事件次数分组；`attempts` 是该组尝试数。用它区分同次多交付和仅纠正。缺记录不代表执行失败。
 
 ## 成本与验证
 

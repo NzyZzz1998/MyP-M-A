@@ -10,7 +10,7 @@
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "018f5f991d9e2b15af201c86e8917254fe74cb83590cc1065f3214f3973f5dc6"
+      "sha256": "d7bcf627abf5c283affe6e589aa603f364411ecfcc15da04c576efdf7e61342b"
     },
     {
       "path": "evals/trigger-evals.json",
@@ -18,7 +18,7 @@
     },
     {
       "path": "evals/contract-registry.json",
-      "sha256": "db76b2f9784051017aa67f9202778ba8ab493e161eb38d48e774bce267806f41"
+      "sha256": "673b36b7797a3757fcaeac1489da4ed9d2ab1a66b6cffdeb21b0ee0198c3b5c6"
     },
     {
       "path": "evals/eval-lifecycle.json",
@@ -38,7 +38,7 @@
     },
     {
       "path": "evals/evaluation-policy.json",
-      "sha256": "6f98bfcb85797c42b2e0fbe9b77a99fde7fb94cc6ae8141583bcc6b4ff0d1f6d"
+      "sha256": "ec108af4f78e9b4941a2b0c4b001902727d7588eabfee2ddb351f0c73ca48aa4"
     }
   ],
   "summary": {

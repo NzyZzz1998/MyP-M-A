@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 function Assert-ProviderRegistry($Data) {
     if ($Data.schema_version -ne 1 -or $Data.default_agent_budget -ne 0) { throw 'Invalid provider defaults' }
@@ -27,9 +27,9 @@ foreach ($mutation in @('budget', 'implicit', 'effects', 'identity')) {
     if (-not $rejected) { throw "Missed provider mutation: $mutation" }
 }
 foreach ($item in @(
-    @{ path='references/capability-routing.md'; tokens=@('references/external-provider-routing.md', 'matt-domain-modeling-pilot', 'matt-to-questionnaire-pilot') },
+    @{ path='references/capability-routing.md'; tokens=@('references/external-provider-routing.md', '用户选择后 domain-modeling 试点适配', '用户选择后 to-questionnaire 试点适配') },
     @{ path='references/external-provider-routing.md'; tokens=@('host_exposed', 'adapter_ready', '嵌套', '预算默认 0', '文件适配') },
-    @{ path='references/matt-pilot-adapters.md'; tokens=@('不新建第二份词汇库', '不机械重复', '不调用邮件/消息工具', '显式调用') },
+    @{ path='references/matt-pilot-adapters.md'; tokens=@('matt-domain-modeling-pilot/SKILL.md', 'matt-to-questionnaire-pilot/SKILL.md', '不新建第二份词汇库', '不机械重复', '不调用邮件/消息工具', '显式调用') },
     @{ path='references/matt-code-review-adapter.md'; tokens=@('Standards', 'Spec', 'dual-isolated', '非独立', '不修改原报告') },
     @{ path='references/code-review-scanner.md'; tokens=@('review_snapshot.py', '(path,status,layer)', 'skipped', '不能替换冻结副本') }
 )) {

@@ -37,6 +37,7 @@
     "routing:RT-13":"scripts/test_review_snapshot.py"
   },
   "comparison_policy": {
+    "scope":"versions, models and reasoning_effort below describe the archived three-version run only; freeze new panels independently",
     "versions":["v042","candidate1","candidate2"],
     "models":["gpt-6.1-sol","gpt-6-astra"],
     "reasoning_effort":"medium",

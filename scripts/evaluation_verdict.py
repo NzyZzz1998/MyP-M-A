@@ -1,0 +1,227 @@
+"""Cross-version item alignment and evidence checks, not an automatic semantic grader."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+
+from evaluation_collection import attempt, canonical, read_json, sha, source_path, valid_text
+
+EVALS = Path(__file__).resolve().parents[1] / "evals"
+POLICY = read_json(EVALS / "evaluation-policy.json")["scoring_policy"]["item_review"]
+STATES, DIMENSIONS = POLICY["statuses"], POLICY["dimensions"]
+FILE_KINDS = {"artifact", "file_task", "multi_turn"}
+
+
+def by_uid(index):
+    rows = {item["uid"]: item for item in index["cases"]}
+    if len(rows) != len(index["cases"]):
+        raise ValueError("Non-unique case identity")
+    return rows
+
+
+def with_evidence(index, config_path):
+    """Verify a legacy config before using it to reconstruct missing identities in memory."""
+    if sha(config_path.read_bytes()) != index["config_sha256"]:
+        raise ValueError("Historical configuration hash mismatch")
+    contracts = read_json(config_path)["evidence_contract"]
+    hashes = {kind: sha(canonical(value)) for kind, value in contracts.items()}
+    if index.get("evidence_sha256", hashes) != hashes:
+        raise ValueError("Historical evidence hash mismatch")
+    return {**index, "evidence_sha256": hashes}
+
+
+def compare(old, new):
+    """Matching questions alone cannot establish matching execution protocols."""
+    left, right = by_uid(old), by_uid(new)
+    result = {"added": sorted(right.keys() - left.keys()), "removed": sorted(left.keys() - right.keys()),
+              "aligned": [], "changed": {}, "needs_review": []}
+    for uid in sorted(left.keys() & right.keys()):
+        a, b = left[uid], right[uid]
+        changes = [key for key in ("input", "checks") if a[key + "_sha256"] != b[key + "_sha256"]]
+        if a["tier"] != b["tier"]:
+            changes.append("tier")
+        x, y = (idx.get("evidence_sha256", {}).get(row["kind"]) for idx, row in ((old, a), (new, b)))
+        if a["kind"] != b["kind"] or (x and y and x != y):
+            changes.append("evidence")
+        if changes:
+            result["changed"][uid] = changes
+        elif (not x or not y or a["kind"] == "integration"
+              or (a["kind"] == "trigger_probe" and min(old["schema_version"], new["schema_version"]) < 2)):
+            result["needs_review"].append(uid)
+        else:
+            result["aligned"].append(uid)
+    return result
+
+
+def template(directory, index):
+    identity, grade = attempt(directory)
+    uid, kind = identity["uid"], grade["evidence_kind"]
+    case = by_uid(index)[uid]
+    response = (directory / "response.md").read_text(encoding="utf-8-sig")
+    receipt = read_json(directory / "execution.json")
+    identity.update(evidence_kind=kind, checks_sha256=grade["checks_sha256"],
+                    evidence_sha256=sha(canonical(grade["evidence_required"])),
+                    response_sha256=sha(response.encode("utf-8")))
+    if (kind == "integration" or case["kind"] != kind or case["input_sha256"] != identity["input_sha256"]
+            or case["checks_sha256"] != identity["checks_sha256"]
+            or index["evidence_sha256"][kind] != identity["evidence_sha256"]
+            or receipt.get("structurally_valid") is not True
+            or any(receipt.get(k) != v for k, v in identity.items())):
+        raise ValueError("Answer, rubric or receipt identity mismatch")
+    items = [{"id": n, "criterion": text, "status": "", "dimension": "", "reason": "",
+              "basis": "" if kind in FILE_KINDS else "answer",
+              "source": "response.md", "quote": ""} for n, text in enumerate(grade["checks"], 1)]
+    if kind == "trigger_probe":
+        predicted = json.loads(response)["should_trigger"]
+        expected = grade["should_trigger"]
+        if type(predicted) is not bool:
+            raise ValueError("Missing boolean prediction")
+        items = [{"id": 1, "criterion": "should_trigger", "status": "pass" if predicted == expected else "fail",
+                  "dimension": "correctness", "reason": f"expected={expected}, predicted={predicted}",
+                  "basis": "answer", "source": "response.md", "quote": response.strip()}]
+    if len(items) != case["checks_count"]:
+        raise ValueError("Check count mismatch")
+    return {**identity, "review_policy_sha256": sha(canonical(POLICY)), "items": items}
+
+
+def evidence(directory, form, turns):
+    """Only quote preserved files or original tool exports, never the mutable project."""
+    sources = {"response.md": directory / "response.md"}
+    missing = []
+    if form["evidence_kind"] not in FILE_KINDS:
+        return sources, missing
+    for asset in read_json(directory / "_controller/before.json"):
+        path = source_path(directory, "_controller/before/project/" + asset["path"])
+        if not path.is_file() or sha(path.read_bytes()) != asset["sha256"]:
+            missing.append("before:" + asset["path"])
+    for i in range(1, turns + 1):
+        prefix = f"evidence/turn-{i}/"
+        cp_path = source_path(directory, prefix + "checkpoint.json")
+        if not cp_path.is_file():
+            missing.append(prefix + "checkpoint")
+            continue
+        cp = read_json(cp_path)
+        keys = {"uid": form["uid"], "run_id": form["run_id"], "turn": i}
+        if any(cp.get(k) != v for k, v in keys.items()):
+            raise ValueError("Checkpoint identity mismatch")
+        for asset in cp["files"]:
+            name = prefix + "project/" + asset["path"]
+            path = source_path(directory, name)
+            if sha(path.read_bytes()) != asset["sha256"]:
+                raise ValueError("Checkpoint file changed")
+            sources[name] = path
+        if form["evidence_kind"] == "artifact":
+            if not cp["files"]:
+                missing.append(prefix + "artifact")
+            continue
+        name = prefix + "tool-receipts/source.json"
+        export = source_path(directory, name)
+        if not export.is_file():
+            missing.append(name)
+            continue
+        record = read_json(source_path(directory, prefix + "tool-receipts/index.json"))
+        trace = read_json(export)
+        keys["input_sha256"] = form["input_sha256"]
+        if (any(trace.get(k) != v or record.get(k) != v for k, v in keys.items())
+                or record["source_sha256"] != sha(export.read_bytes())
+                or record["checkpoint_sha256"] != sha(cp_path.read_bytes())):
+            raise ValueError("Receipt identity mismatch")
+        results = [r for r in trace["results"] if r["truncated"] is False and r["payload"] is not None]
+        if not results:
+            missing.append(name + ":results")
+        # A tool argument, a truncated response or a missing payload cannot serve as result evidence.
+        for result in results:
+            sources[name + "#" + result["call_id"]] = result["payload"]
+    return sources, missing
+
+
+def check(directory, index, form):
+    expected = template(directory, index)
+    # Preserve independent findings without changing the frozen rubric or its denominator.
+    form = form.copy()
+    findings = form.pop("extra_review", None)
+    items = form.get("items")
+    if (not isinstance(items, list) or len(items) != len(expected["items"])
+            or {**form, "items": expected["items"]} != expected):
+        raise ValueError("Missing rows or verdict identity mismatch")
+    if expected["evidence_kind"] == "trigger_probe" and expected != form:
+        raise ValueError("Label comparison cannot be overridden")
+    case = by_uid(index)[form["uid"]]
+    sources, missing = evidence(directory, form, case["turn_count"])
+    if findings is not None:
+        if not isinstance(findings, list):
+            raise ValueError("Extra review must be a list")
+        answer = sources["response.md"].read_text(encoding="utf-8-sig")
+        for finding in findings:
+            if (not isinstance(finding, dict) or finding.get("dimension") not in DIMENSIONS
+                    or finding.get("status") not in ("fail", "unverified", "disputed", "observation")
+                    or not valid_text(finding.get("reason")) or not valid_text(finding.get("quote"))
+                    or finding["quote"] not in answer):
+                raise ValueError("Invalid extra review finding")
+    counts = Counter()
+    cited = set()
+    for row, original in zip(items, expected["items"]):
+        if (row.keys() != original.keys() or type(row["id"]) is not int or row["id"] != original["id"]
+                or row["criterion"] != original["criterion"] or not valid_text(row["reason"])
+                or row["status"] not in STATES or row["dimension"] not in DIMENSIONS):
+            raise ValueError(f"Invalid or incomplete verdict at {original['id']}")
+        quote, name, basis = row["quote"], row["source"], row["basis"]
+        if basis not in {"answer", "file", "result", "absence", "render"}:
+            raise ValueError("Declare the evidence basis of each check")
+        if row["status"] in ("pass", "fail") or quote:
+            if name not in sources:
+                raise ValueError("Unknown evidence source")
+            value = sources[name]
+            actual = "answer" if name == "response.md" else "file" if isinstance(value, Path) else "result"
+            if actual != basis:
+                raise ValueError("Unsupported evidence basis; absence and rendering need separate verification")
+            body = value.read_text(encoding="utf-8-sig") if isinstance(value, Path) else (
+                value if isinstance(value, str) else canonical(value).decode("utf-8"))
+            if not isinstance(quote, str) or not quote.strip() or quote not in body:
+                raise ValueError(f"Untraceable quote at {original['id']}")
+            cited.add(actual)
+        counts[row["status"]] += 1
+    if counts["pass"] == len(items) and form["evidence_kind"] in FILE_KINDS:
+        required = {"file"} if form["evidence_kind"] == "artifact" else {"result"}
+        if missing or not required.issubset(cited):
+            raise ValueError("File case requires preserved evidence; mark unsupported checks unverified")
+    return {"uid": form["uid"], "run_id": form["run_id"], "counts": {k: counts[k] for k in STATES},
+            "extra_review": findings if findings is not None else "not_reviewed",
+            "by_dimension": {d: dict(Counter(row["status"] for row in items if row["dimension"] == d))
+                             for d in DIMENSIONS if any(row["dimension"] == d for row in items)},
+            "review_policy_sha256": form["review_policy_sha256"],
+            "missing_evidence": missing, "semantic_review": "reviewer_responsibility"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("compare", "template", "check"))
+    parser.add_argument("--index", type=Path, default=EVALS / "evaluation-collection-index.json")
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--previous-config", type=Path)
+    parser.add_argument("--run", type=Path)
+    parser.add_argument("--form", type=Path)
+    args = parser.parse_args()
+    index = read_json(args.index)
+    if args.action == "compare":
+        if not args.previous:
+            parser.error("compare needs --previous")
+        old = read_json(args.previous)
+        result = compare(with_evidence(old, args.previous_config) if args.previous_config else old, index)
+    elif not args.run or not args.form:
+        parser.error("template/check need --run and --form")
+    elif args.action == "template":
+        result = template(args.run, index)
+        with args.form.open("x", encoding="utf-8") as target:
+            json.dump(result, target, ensure_ascii=False, indent=2)
+        result = {"form": str(args.form), "items": len(result["items"])}
+    else:
+        result = check(args.run, index, read_json(args.form))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        raise SystemExit(str(error))

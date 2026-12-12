@@ -41,6 +41,18 @@ def source_path(root, name):
     return path
 
 
+def rubric(kind, checks, label):
+    if kind == "trigger_probe":
+        if type(label) is not bool or checks != []:
+            raise ValueError("Expected exactly one trigger label")
+        return {"should_trigger": label}
+    if (label is not None or not isinstance(checks, list) or not checks
+            or any(not isinstance(x, str) or not x.strip() for x in checks)
+            or len({x.strip() for x in checks}) != len(checks)):
+        raise ValueError("Expected distinct nonempty checks")
+    return checks
+
+
 def normalize(root):
     config = read_json(root / CONFIG)
     if config.get("schema_version") != 1:
@@ -75,11 +87,10 @@ def normalize(root):
             if not isinstance(prompt, str) or not prompt.strip():
                 raise ValueError("Missing prompt")
             checks = item.get("expectations", item.get("expected", []))
-            if not isinstance(checks, list) or any(not isinstance(x, str) or not x.strip() for x in checks):
-                raise ValueError("Malformed checks")
             kind = source["overrides"].get(case_id, source["default_kind"])
             if kind not in config["kinds"]:
                 raise ValueError("Unknown evidence kind")
+            criteria = rubric(kind, checks, item.get("should_trigger"))
             turns = item.get("turns", [])
             if not isinstance(turns, list) or any(not isinstance(x, str) or not x.strip() for x in turns):
                 raise ValueError("Invalid follow-up turns")
@@ -102,12 +113,9 @@ def normalize(root):
             body = {"prompt": prompt, "turns": turns, "files": assets}
             case = {"uid": key + ":" + case_id, "suite": key, "id": case_id,
                     "tier": source["tier"], "kind": kind, "name": item.get("name", case_id),
-                    "input_sha256": sha(canonical(body)), "checks_sha256": sha(canonical(checks)),
-                    "checks_count": len(checks), "turn_count": 1 + len(turns), "files": assets,
+                    "input_sha256": sha(canonical(body)), "checks_sha256": sha(canonical(criteria)),
+                    "checks_count": len(criteria), "turn_count": 1 + len(turns), "files": assets,
                     "source_path": source["path"], "source_index": index - 1}
-            if kind == "trigger_probe":
-                if type(item.get("should_trigger")) is not bool:
-                    raise ValueError("Missing trigger label")
             if kind == "integration" and case["uid"] not in config["integration_evidence"]:
                 raise ValueError("Integration lacks executable evidence mapping")
             cases.append(case)
@@ -123,9 +131,12 @@ def normalize(root):
     for case in cases:
         groups.setdefault(case["input_sha256"], []).append(case["uid"])
     counts = {k: sum(c["kind"] == k for c in cases) for k in config["kinds"]}
-    return {"schema_version": 1, "config_sha256": sha((root / CONFIG).read_bytes()), "sources": sources,
+    return {"schema_version": 2, "config_sha256": sha((root / CONFIG).read_bytes()), "sources": sources,
+            "evidence_sha256": {k: sha(canonical(v)) for k, v in config["evidence_contract"].items()},
             "summary": {"cases": len(cases), "kinds": counts,
                         "checks": sum(c["checks_count"] for c in cases),
+                        "text_checks": sum(c["checks_count"] for c in cases if c["kind"] != "trigger_probe"),
+                        "trigger_labels": counts.get("trigger_probe", 0),
                         "model_cases_per_configuration": sum(c["kind"] != "integration" for c in cases)},
             "duplicate_inputs": [v for v in groups.values() if len(v) > 1], "cases": cases}
 
@@ -170,6 +181,7 @@ def prepare(root, uid, destination):
         if sha(saved.read_bytes()) != asset["sha256"]:
             raise ValueError("Fixture changed before baseline capture")
     write_json(private / "grading.json", {"uid": uid, "checks": item.get("expectations", item.get("expected", [])),
+               "run_id": task["run_id"], "checks_sha256": case["checks_sha256"],
                "should_trigger": item.get("should_trigger"), "input_sha256": case["input_sha256"],
                "evidence_kind": case["kind"], "evidence_required": config["evidence_contract"][case["kind"]]})
     write_json(private / "turns.json", item.get("turns", []))
@@ -179,7 +191,7 @@ def prepare(root, uid, destination):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_bytes((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
 def checkpoint(directory, turn):
@@ -297,30 +309,57 @@ def capture_receipts(directory, turn, source):
     return record
 
 
+def attempt(directory):
+    task = read_json(directory / "task.json")
+    private = directory / "_controller"
+    grade = read_json(private / "grading.json")
+    identity = {key: task[key] for key in ("uid", "run_id", "input_sha256")}
+    body = {"prompt": task["prompt"], "turns": read_json(private / "turns.json"),
+            "files": read_json(private / "before.json")}
+    criteria = rubric(task["kind"], grade["checks"], grade["should_trigger"])
+    if (not re.fullmatch(r"[a-f0-9]{32}", task["run_id"])
+            or any(grade.get(k) != v for k, v in identity.items())
+            or task["kind"] != grade["evidence_kind"] or task["files"] != [f["path"] for f in body["files"]]
+            or sha(canonical(body)) != task["input_sha256"]
+            or sha(canonical(criteria)) != grade.get("checks_sha256")):
+        raise ValueError("Attempt identity mismatch; preserve legacy attempts separately")
+    return identity, grade
+
+
+def valid_text(value):
+    if not isinstance(value, str):
+        return False
+    text = re.sub(r"[\s\u200b\ufeff]+", "", value)
+    return not re.fullmatch(r"[.。…]*|todo|tbd|placeholder|【待填写】|\[待填写\]", text, re.I)
+
+
 def time_event(directory, action):
     directory = directory.resolve()
-    task = read_json(directory / "task.json")
+    identity, grade = attempt(directory)
     path = directory / ("start.json" if action == "start" else "execution.json")
     if path.exists():
         raise ValueError("Timing receipt already exists; preserve attempts")
     now = datetime.now(timezone.utc)
-    result = {"uid": task["uid"], "at_utc": now.isoformat()}
+    result = {**identity, "at_utc": now.isoformat()}
     if action == "finish":
         start = read_json(directory / "start.json")
-        if start["uid"] != task["uid"]:
+        if any(start.get(k) != v for k, v in identity.items()):
             raise ValueError("Timing identity mismatch")
         response = (directory / "response.md").read_text(encoding="utf-8-sig")
-        if task["kind"] == "trigger_probe":
+        if grade["evidence_kind"] == "trigger_probe":
             answer = json.loads(response)
-            if type(answer.get("should_trigger")) is not bool or not str(answer.get("reason", "")).strip():
+            if (not isinstance(answer, dict) or type(answer.get("should_trigger")) is not bool
+                    or not valid_text(answer.get("reason"))):
                 raise ValueError("Invalid trigger prediction")
-        elif len(response.strip()) < 20:
+        elif not valid_text(response):
             raise ValueError("Empty or placeholder response")
         started = datetime.fromisoformat(start["at_utc"])
         if started.tzinfo is None or started > now:
             raise ValueError("Invalid start time")
         result.update(duration_ms=round((now - started).total_seconds() * 1000, 1),
                       duration_basis="per-case-wall-clock", response_sha256=sha(response.encode("utf-8")),
+                      checks_sha256=grade["checks_sha256"], evidence_kind=grade["evidence_kind"],
+                      evidence_sha256=sha(canonical(grade["evidence_required"])),
                       structurally_valid=True, semantic_validity="requires_independent_grading")
     # A case owns its directory; exclusive creation avoids overwriting a receipt.
     with path.open("x", encoding="utf-8") as output:

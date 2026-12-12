@@ -1,11 +1,63 @@
 # MyP-M-A 评测说明
 
-MyP-M-A 使用两套互补评测，不混合计算总分。
+先分清三件事：**有没有拿到有效回答，产品判断对不对，承诺的操作有没有证据。** 稳定集和挑战集分别报告，路由预测、专项探针和工具集成单列，不混合计算总分。
 <!-- contract:separate-eval-scores -->
 <!-- contract:eval-execution-isolation -->
 <!-- contract:eval-release-panel-lifecycle -->
 
 版本结果、证据边界和清理记录统一保存在 `notes/evaluation-history.md`。本目录只保留可重复执行的用例、附件和操作说明。
+
+## 新一轮怎样评
+
+1. **先锁比较对象。** 记录运行时快照、题库索引、授权范围、模型及强度、环境、采样次数、评分协议和超时档位。治理改动用确定性测试，行为改动按下方 T0～T5 选择；有问题的小样本优先配“同一材料只改变一个决定”的反例，再换领域验证。不要把追加复验当作原样本重试。
+2. **再收证据。** 每次尝试独立目录、独立 run_id，先保存输入和原始附件，逐轮留快照，再保留回答与回执。执行者不读判据、后续题、过往回答或其他项目。生成有效的短答没有字数下限；空白、占位符或坏格式不代表业务答错。结构有效不等于语义有效，答得不好不允许重试刷分。
+3. **最后独立判定。** 用原始题面和本次冻结的逐项要求盲评。先看正确性、事实保真、证据和完整性，再看清晰度及可执行性。语义等价即可，不要求命中固定措辞；只有明确交付格式才单独判格式。相同语言要求在不同题出现不是新能力，不按检查项总数给不同题或版本加权。
+
+| 判定 | 适用边界 | 后续 |
+| --- | --- | --- |
+| pass | 预期与可验证的实际结果吻合 | 引用正文、产物或工具有效返回 |
+| fail | 有反证，或完整交付物确实漏了明确要求 | 引用矛盾处，或定位查遍的交付范围和缺项 |
+| unverified | 缺回执、缺渲染、无法判断是否执行 | 说清缺什么，补证再判，不能按失败或通过折算 |
+| disputed | 判据与材料冲突、边界含混或复核者分歧 | 记录两种解读，独立裁决；改判据后另立批次 |
+
+每题交齐全部判定，逐项写理由。汇报计划数、尝试数、有效返回数、逐题全通过数、含失败的题及未决清单；混合状态同时保留，不能重复计题。硬门禁有失败不能用其他维度抵扣；关键证据未齐或判据未决不能签通过。速度、重试和篇幅独立观察。不同批次只比较协议一致且双方均有效的共同样本，同时展示各自完整分母、未配对数与原因。
+
+**判据之外再看一遍原需求。** 留意数字越界、事实误判、擅改范围和交付给错对象。评分表顶层可另填 `extra_review`，每项含 `dimension`、`status`（fail / unverified / disputed / observation）、`quote` 与 `reason`。缺省表示未查，空数组才表示已查无发现。该清单不追加到本批分母；实质错误仍需处理，关键争议未决不能只凭原断言全过签字。需要新判据时另开对照题，保留旧回答与原判。
+
+### 执行账本与对比
+
+当前索引 v2：**194 项正式资产**（160 项稳定与挑战、34 题描述触发）加 **58 项补充**。全收集共 252 项，其中 245 道模型题、7 项独立集成。1,516 条文字检查和 34 个布尔标签是判据清单，不是 1,550 个等权得分点。实际分母由命令生成，不把这里的数量当作固定门槛。
+
+```powershell
+python -B scripts/evaluation_collection.py check
+python -B scripts/test_evaluation_collection.py
+python -B scripts/evaluation_verdict.py compare --previous "$old/evaluation-collection-index.json" --previous-config "$old/evaluation-collection.json"
+```
+
+`$old` 指冻结的旧版 evals 目录。`aligned` 仅表示题目 ID、输入（含附件和后续轮次）、判据、分层与证据要求一致，不保证同模型、同运行时、同评分协议。新增、移除、变更单列；缺旧证据定义或集成项记 `needs_review`。旧配置可选，只有原始文件哈希吻合才读取。旧版触发判据用空数组记账，不可推断标签一致；新索引按布尔标签计算指纹，执行侧不展示标签或判据指纹。
+
+### 逐项复核
+
+```powershell
+python -B scripts/evaluation_collection.py prepare --case challenge:CH-06 --output $run
+python -B scripts/evaluation_collection.py start --output $run
+# 控制器逐轮交付题面、保存回答到 response.md；文件题逐轮 checkpoint，按下文保存获准导出的回执。
+python -B scripts/evaluation_collection.py finish --output $run
+python -B scripts/evaluation_verdict.py template --run $run --form "$run/_controller/form.json"
+# 交给独立评分者填写，再核对证据。复核或争议裁决用新文件，原表保留。
+python -B scripts/evaluation_verdict.py check --run $run --form "$run/_controller/form.json"
+```
+
+`$run` 是仓库外不存在的目录。用 `--index` 指向该批次冻结索引。每个 item 填 `status`、`dimension`（correctness 含事实保真、evidence、completeness、clarity、actionability、format）、`reason`。通过或失败需可定位的原文 `quote`；多点检查在理由中列全依据。布尔触发直接比对标签，不判宿主实际加载。
+
+| basis | source 示例 | 证明范围 |
+| --- | --- | --- |
+| answer | `response.md` | 仅能证明答了什么 |
+| file | `evidence/turn-1/project/docs/a.md` | 快照里的文本，不证明已渲染 |
+| result | `evidence/turn-1/tool-receipts/source.json#c1` | 对应调用的非截断返回，不是参数；必须人工核对错误和最终状态 |
+| absence / render | 未接入完整轨迹或视觉复核 | 保留未验证，另行补证，不能从子集或源码推断 |
+
+该工具检查身份、覆盖与引用，不判断引用能否证明结论，也不替代原有发布盲评或七维质量面板。评分表绑定生成时的逐项规则指纹，复核旧批次用冻结版工具和策略；旧回执按原协议保留，禁止补造新身份。文件、回读、渲染分开判；材料不足只影响相应判定，不能将整题据此判错。
 
 ## 定向修复与执行证据
 
@@ -258,7 +310,7 @@ Viewer 展示提示词、新旧回答、逐条断言、证据和修复前归档�
 
 完成复核后，应先将长期结论回写 `notes/evaluation-history.md`，再删除仓库外的回答、评分、快照和 viewer。生成型工作区不作为长期档案。
 
-## 本轮统一执行账本
+## 历史：v0.43 三版本执行账本
 
 [评测标准化记录](../notes/evaluation-standardization-20261018.md)定义本轮三版本比较的纠偏和证据边界。正式 194 项与补充 58 项分别保留；[collection 配置](evaluation-collection.json)及派生 `evaluation-collection-index.json` 统一命名、来源哈希和执行类型，不将补充项悄悄加入正式发布分母。
 

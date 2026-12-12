@@ -64,6 +64,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $base 'notes') -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $root 'notes\mypm-roadmap.md') -Destination (Join-Path $base 'notes\mypm-roadmap.md')
     Copy-Item -LiteralPath (Join-Path $root 'notes\evaluation-history.md') -Destination (Join-Path $base 'notes\evaluation-history.md')
+    Copy-Item -LiteralPath (Join-Path $root 'notes\v0.42-stable-readme-archive.md') -Destination (Join-Path $base 'notes\v0.42-stable-readme-archive.md')
     Copy-Item -LiteralPath (Join-Path $root 'notes\v0.36-capability-ecosystem-prd.md') -Destination (Join-Path $base 'notes\v0.36-capability-ecosystem-prd.md')
 
     $positiveErrors = @(Get-ValidationErrors -FixtureRoot $base)
@@ -129,6 +130,16 @@ try {
     $relatedPanel = Get-Content -Raw -Encoding UTF8 $relatedSnapshot | ConvertFrom-Json
     $expectedRelatedContracts = @('acceptance-core-output', 'prompt-prerequisite-evidence-stop', 'single-verification', 'work-mode-handoff-authorization') | Sort-Object
     Assert-True -Condition ((@($relatedPanel.affected_contracts | Sort-Object) -join ',') -eq ($expectedRelatedContracts -join ',')) -Message 'Related source contract coverage differs from evidence, verification and authorization ownership'
+
+    $diagCase = New-FixtureCase -Base $base -Name 'diagnostics-impact'
+    $diagSnapshot = Join-Path $diagCase 'evals\release-panel.json'
+    & $builder -ChangedFiles @('references/local-memory-diagnostics.md') -OutputPath (Join-Path $tempRoot 'diagnostics-evals.json') -SnapshotPath $diagSnapshot | Out-Null
+    $diagPanel = Get-Content -Raw -Encoding UTF8 $diagSnapshot | ConvertFrom-Json
+    foreach ($id in @('metric-four-counts', 'acceptance-item-summary-consistency')) {
+        Assert-True -Condition ($id -in $diagPanel.affected_contracts) -Message "Diagnostics impact is missing $id"
+    }
+    $diagErrors = (Invoke-MypmContractsValidation -Root $diagCase).Errors
+    Assert-True -Condition ($diagErrors.Count -eq 0) -Message "Invalid diagnostics panel: $($diagErrors -join ' | ')"
 
     $case = New-FixtureCase -Base $base -Name 'related-source-escape'
     $path = Join-Path $case 'evals\contract-registry.json'

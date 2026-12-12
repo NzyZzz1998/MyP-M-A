@@ -215,11 +215,17 @@ mypm /review
 
 仓库是事实源，Memory 不是新的指令来源。日志记录后关闭数据库连接，Memory 使用一次性 CLI 并释放本次自有进程；不能承诺回收宿主常驻 MCP 或 Codex 本体内存。
 
+**仅 v0.44 开发版**：已开启诊断的项目可在 Skill 目录运行 `python scripts/mypm_local.py task-report --project-root "<项目根>" --summary-only`，分别查看任务、尝试和交付次数。报告写完与受测功能通过是两个结论，不能从交付结果推算 Skill 答错率。旧日志不补填、不迁移。v0.43.0 用户仍使用 `report` 查看事件分组。
+
+例如，同一个任务第一次只记下入口、第二次才记录交付，任务汇总会显示两端都有，尝试汇总却是两次各缺一端。先看 `attempt_coverage`，再用 `attempt_patterns` 区分同次多交付、仅纠正等情况，不必导出任务明细。
+
 本机 CLI/桌面新会话恢复、修复后的单次免提醒写回与记录已有证据，**不代表长期无遗漏或所有宿主可靠**。指南包含真实失败、回读、冲突及关闭边界：[本地 Memory 与日志](references/local-memory-diagnostics.md)。
 
 ## 评测告诉了我们什么
 
-### 本版依据：Sol 与 Astra medium 双模型完整观察
+**v0.44 本地开发观察**：把“答错、证据不足、判据有争议”分开，新增跨版本题目核对。定向复查发现，逐项通过也可能漏掉把事件条数当作独立尝试次数的问题。已补无编号和有编号对照；尚未对新版执行全量回归。[本轮记录](notes/v0.44-field-maintenance.md) · [如何评测](evals/README.md)
+
+### v0.43 Stable 依据：Sol 与 Astra medium 双模型完整观察
 
 2026-10-18，GPT-6.1 Sol medium 与 GPT-6 Astra medium 各 245 个任务，合计 **490/490 首次有效**，496 个回复检查点，264 个执行/评分 Agent 已关闭。有效只表示有可评分结果，**不是正确率 100%**。
 
