@@ -2,8 +2,16 @@
   "schema_version": 1,
   "skill_version": "0.44.0",
   "kind": "release-evidence-index",
-  "release_state": "local-committed",
-  "publication": null,
+  "release_state": "remote-synced",
+  "publication": {
+    "date": "2026-12-13",
+    "branch": "main",
+    "release_content_commit": "5fec12b55f88e1ba041022cfd6cf308836c109a4",
+    "tag": null,
+    "test_commit_unchanged": "e62cc9ba7abf2ab69be4d9779cb6a85cb7b1ec06",
+    "github_release_created": false,
+    "regression_rerun": false
+  },
   "decision": "notes/v0.44-field-maintenance.md",
   "technical_verdict": "targeted-pass",
   "known_risks_source": "notes/skill-improvement-backlog.md",

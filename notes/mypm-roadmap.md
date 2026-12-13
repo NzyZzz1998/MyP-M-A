@@ -12,8 +12,8 @@ MyP-M-A 的目标不是做一个模板集合，而是做一个中文优先的个
 - 开发完成后的验收与发布收口：`/acceptance`
 - PRD 后的开发承接：`dev_plan_vx.x.md`、`progress_vx.x.md`、`dev_log_vx.x.md`
 
-当前阶段判断：**v0.44.0 Stable，本地提交**。本次维护基于 `e62cc9b`，三项定向复核已通过。见[维护范围与回退](v0.44-field-maintenance.md)、[评测历史](evaluation-history.md)和[专项路由核验](provider-routing-update-20261213.md)。
-<!-- project-status: version=0.44.0; state=local-committed -->
+当前阶段判断：**v0.44.0 Stable，已同步远端 main**。发布内容提交 `5fec12b`，三项定向复核已通过。`test` 保持 `e62cc9b`，本次不打标签、不创建 GitHub Release。见[维护范围与回退](v0.44-field-maintenance.md)、[评测历史](evaluation-history.md)和[专项路由核验](provider-routing-update-20261213.md)。
+<!-- project-status: version=0.44.0; state=remote-synced -->
 
 本版以交接不扩权、编辑状态一致、评审结论有据为收口范围。修复前全量只记当时版本；最终快照稳定集未全量重跑 / 883，挑战集未全量重跑 / 376。后续按[真实反例与关闭依据](skill-improvement-backlog.md)验证，保留五入口和团队 PM 与开发承接的职责边界。
 

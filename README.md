@@ -222,5 +222,5 @@ Git 安装默认跟随 [main](https://github.com/NzyZzz1998/MyP-M-A/tree/main)�
 
 本仓库尚未指定统一的项目许可证。如需再分发或商用，请先联系维护者。第三方工具的来源与许可见[扩展清单](capabilities/provider-registry.json)和[能力清单](capabilities/registry.json)。
 
-<!-- project-status: version=0.44.0; state=local-committed -->
+<!-- project-status: version=0.44.0; state=remote-synced -->
 <!-- v0.44 final runtime: 稳定集未全量重跑 / 883；挑战集未全量重跑 / 376。见 notes/evaluation-history.md。 -->
