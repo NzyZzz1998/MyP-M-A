@@ -1,27 +1,46 @@
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/readme/hero-mobile.svg">
-    <img src="assets/readme/hero.svg" width="100%" alt="MyP-M-A 中文产品经理 Skill。客服回复示例：采纳只改变编辑框，保存成功才更新草稿，发送还需人工确认。">
+    <img src="assets/readme/hero.svg" width="100%" alt="MyP-M-A 中文产品经理 Skill。mypm /review 评审现状，mypm /idea 判断价值，mypm /prd 编写需求，mypm /acceptance 验收交付。随时用 mypm /prompt 生成交接词。">
   </picture>
 </p>
 
 <p align="center">
   <a href="#安装与上手">安装</a> ·
+  <a href="#使用场景">选入口</a> ·
   <a href="#试写一份-prd">试写 PRD</a> ·
-  <a href="#使用场景">入口</a> ·
   <a href="examples/showcase/README.md">示例</a> ·
   <a href="#本版验证">验证</a>
 </p>
 
-**MyP-M-A**（My Product Manager Assistant）是一款中文产品经理 Skill。把反馈、原型、代码或测试记录交给它，判断需求值不值得做，写出团队能评审的 PRD，再对照实际交付找出还没解决的问题。
+**MyP-M-A**（My Product Manager Assistant）是一款中文产品经理 Skill。产品经理可以用它评审需求、写 PRD、验收交付，独立开发者也可以让 Agent 接着拆解开发任务。
 
-适合与设计、研发、测试协作的产品经理，也适合用 Agent 独立做产品的开发者。可以只写一段需求，也可以从接手旧项目一路做到发布判断。
+## 使用场景
+
+[安装后](#安装与上手)，在**聊天窗口**输入指令和你的问题，例如 `mypm /idea 这条反馈值得做吗？`，再附上反馈原文。**选一个入口就能开始，不必按顺序走。** 不确定选哪个，也可以直接说“用 mypm 帮我看看这条反馈”。
+
+| 场景 | 可以直接这样问 |
+| --- | --- |
+| [评审现状](examples/showcase/01-review-project-map.md) | `mypm /review` 需求说只读用户不能导出，页面却有导出按钮。哪些地方有冲突，还缺什么证据？ |
+| [判断价值](examples/showcase/02-idea-value-test.md) | `mypm /idea` 74% 的小票分类修改集中在四家商户。值得花三周接入 AI，还是先补商户字典？ |
+| [编写需求](examples/showcase/03-prd-async-export.md) | `mypm /prd` 导出上限是 50,000 行，超限就拒绝。请写清边界、失败提示和验收用例。 |
+| [验收交付](examples/showcase/04-acceptance-release-gate.md) | `mypm /acceptance` 128 项自动测试通过，但修改设置后重启还是旧值。能发版吗？ |
+| [生成交接词](examples/showcase/05-prompt-handoff.md) | `mypm /prompt` 把刚才的验收结论交给下一轮，只修保存问题，不提交、不发布。 |
+
+**评审还是验收？** 同样是导出功能，想知道「只读用户为什么看得到导出按钮」用 `/review`；想核实「修复后的版本能否阻止只读用户导出」用 `/acceptance`。任何阶段都能用 `/prompt` 生成下一轮交接词，不会代你执行里面的任务。
+
+<details>
+<summary>看一个 /idea 判断：为什么先补商户字典？</summary>
+
+在[小票分类示例](examples/showcase/02-idea-value-test.md)中，1,240 张小票有 273 张被手动改过分类，其中 202 张集中在四家商户。与其直接投入三周接入 AI，可以先用三天补这四家的分类字典，观察修改率和处理时长。看清还有哪些错误，再决定是否值得接入 AI。
+
+</details>
 
 ## 先看一份交付
 
 > 客服采纳了一条 AI 建议，改完点了保存，却收到失败提示。关掉页面再回来，哪一份还能找回来？
 
-**v0.44 会分开写清 AI 建议、人工输入和上次保存的内容。** 以下是合成示例：客服上次保存的是「周五发货」，已手动改为「周六发货」。AI 又建议「周日发货」。日期只用来区分稿件，实际发货时间仍要核对订单。
+用 `mypm /prd` 写这段需求时，**v0.44 会分开写清 AI 建议、人工输入和上次保存的内容。** 以下是合成示例：客服上次保存的是「周五发货」，已手动改为「周六发货」。AI 又建议「周日发货」。日期只用来区分稿件，实际发货时间仍要核对订单。
 
 | 客服操作 | 编辑框内容 | 验收时看什么 |
 | --- | --- | --- |
@@ -95,21 +114,7 @@ mypm /acceptance
 
 预期判断：**保存后重新打开未通过，建议暂缓发布。** 没有发送记录，不能证明系统自动发送过，也不能证明发送保护已通过。可以要求补充证据，但这次没有授权实际补测。
 
-## 使用场景
-
-直接说“用 mypm 评审这份需求”，或指定下面任一入口。每个链接都附有可复制的输入、示范输出和复核要点。
-
-| 入口与示例 | 带着什么问题来 | 带走什么 |
-| --- | --- | --- |
-| [`/review`](examples/showcase/01-review-project-map.md) | 文档说只读，页面却有导出按钮。到底哪里不一致？ | 项目关系图、冲突证据、影响范围 |
-| [`/idea`](examples/showcase/02-idea-value-test.md) | 74% 的分类修改集中在四家商户，值得花三周接入 AI 吗？ | 方案取舍、验证成本和最小下一步 |
-| [`/prd`](examples/showcase/03-prd-async-export.md) | 导出上限是 50,000 行，多一行怎么办？取消和完成撞在一起呢？ | 角色权限、流程、状态、异常和验收条件 |
-| [`/acceptance`](examples/showcase/04-acceptance-release-gate.md) | 128 项自动测试通过，配置却没保存，能发版吗？ | 失败证据、待查项、发布建议 |
-| [`/prompt`](examples/showcase/05-prompt-handoff.md) | 下一轮只修保存问题，怎么避免牵出其他改动？ | 含验证要求和权限边界的交接词 |
-
-例如在[小票分类案例](examples/showcase/02-idea-value-test.md)里，1,240 张小票有 273 张被手动改过分类，其中 202 张集中在四家商户。团队提议花三周接入 AI。**先花三天补这四家的分类字典，观察修改率和处理时长**，就能先判断简单规则能解决多少问题。剩下的错误，才是下一轮选型的依据。
-
-### 选择工作方式
+## 选择工作方式
 
 同一个“导出失败后允许重试”的需求，交给团队和交给开发 Agent，需要的细节不同。
 
