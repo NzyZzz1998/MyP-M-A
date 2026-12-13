@@ -327,6 +327,32 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(calls[1], ["fixture-ocr", "delegate", "rule", "--format", "json", "--", "main.py"])
         self.assertNotIn(".env", calls[1])
 
+    def test_ocr_head_uses_frozen_range_even_on_legacy_fallback(self):
+        self.write("main.py", "value = 2\n")
+        self.git("add", ".")
+        self.git("-c", "core.hooksPath=", "commit", "-qm", "fixture target")
+        self.write("main.py", "unrelated_worktree = True\n")
+        manifest, path = self.freeze("head")
+        runner, calls = self.fake_ocr("unknown flag: --format")
+        result = snapshot.ocr_rules(path, "fixture-ocr", runner)
+        self.assertEqual(result["rule_context"], "head")
+        self.assertEqual(len(calls), 3)
+        for command in calls[1:]:
+            self.assertEqual(command[3:7], ["--from", self.base, "--to", manifest["head"]])
+        self.assertEqual(result["status"], "rules_unverified")
+
+    def test_ocr_index_does_not_claim_worktree_rules_are_staged(self):
+        self.write("main.py", "value = 2\n")
+        self.git("add", ".")
+        _, path = self.freeze("index")
+        runner, calls = self.fake_ocr()
+        result = snapshot.ocr_rules(path, "fixture-ocr", runner)
+        self.assertEqual(result["rule_context"], "worktree")
+        self.assertEqual(result["status"], "rules_unverified")
+        self.assertEqual(result["covered_paths"], [])
+        self.assertEqual(result["uncovered_paths"], ["main.py"])
+        self.assertNotIn("--to", calls[1])
+
     def test_ocr_legacy_format_fallback_only_for_supported_error(self):
         self.write("main.py", "value = 2\n")
         _, path = self.freeze()

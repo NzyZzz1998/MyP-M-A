@@ -238,7 +238,7 @@ $releasePanel = Read-Utf8 'evals/release-panel.json' | ConvertFrom-Json
 $template = Read-Utf8 'templates/visual-manifest-template.json' | ConvertFrom-Json
 
 $currentVersion = [regex]::Match($skill, 'version:\s*"([^"]+)"').Groups[1].Value
-Assert-True ($currentVersion -in @('0.40.0', '0.41.0', '0.42.0', '0.43.0')) 'v0.40 historical self-test supports versions 0.40.0, 0.41.0, 0.42.0 and 0.43.0'
+Assert-True ($currentVersion -in @('0.40.0', '0.41.0', '0.42.0', '0.43.0', '0.44.0')) 'v0.40 historical self-test supports versions 0.40.0 through 0.44.0'
 foreach ($contract in @('visual-delivery-route', 'visual-fact-map', 'visual-formal-package', 'visual-redraw-fidelity')) {
     Assert-True $visual.Contains("contract:$contract") "Visual reference is missing contract: $contract"
 }
@@ -284,7 +284,7 @@ $diagramProbe = $baseline.diagram_design_observation
 Assert-True ([bool]$diagramProbe.cache_installed -and -not [bool]$diagramProbe.current_session_skill_exposed -and -not [bool]$diagramProbe.call_succeeded) 'Frozen M0 diagram-design observation changed'
 Assert-True ([string]$diagramProbe.package_version -eq '2.5.1' -and [string]$diagramProbe.skill_metadata_version -eq '2.4') 'Frozen M0 diagram-design version changed'
 Assert-True ([string]$diagramProbe.commit -eq '9ec2497b85388ae6b31bd09c33ee11a71defcbca' -and [string]$diagramProbe.license -eq 'MIT') 'Frozen M0 diagram-design identity changed'
-Assert-True ($tooling.Contains('`2.5.5`') -and $tooling.Contains('29917724f832f0dff2faf4ec583c6c603bed11ba') -and $tooling.Contains('每轮必须重探')) 'Current diagram-design observation contract is missing'
+Assert-True ($tooling -match 'diagram-design 每轮必须重探实际来源、版本、许可、可调用性与调用结果' -and $tooling.Contains('不沿用历史身份')) 'Current diagram-design observation contract is missing'
 Assert-True ($chart.Contains('PolyForm Noncommercial 1.0.0') -and $chart.Contains('license-boundary:lieflat-noncommercial-only')) 'Lieflat commercial boundary is missing'
 
 foreach ($id in @(103..106)) {

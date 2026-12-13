@@ -39,12 +39,15 @@ def catalog(root=ROOT):
         if pid in seen or provider.get("kind") != "installed-file-adapter":
             raise ValueError("unregistered_dependency")
         seen.add(pid)
-        if (item["repo"] != "mattpocock/skills" or item["commit"] != provider["upstream_commit"]
+        if (item["repo"] != "mattpocock/skills" or item["repo"] != provider.get("upstream_repo")
+                or item["commit"] != provider["upstream_commit"]
                 or not re.fullmatch(r"[0-9a-f]{40}", item["commit"])
                 or item["folder"] != provider["folder"] or not re.fullmatch(r"[a-z0-9-]+", item["folder"])):
             raise ValueError("unpinned_dependency")
         files = item["files"]
-        if set(files) != set(provider["required_files"]) | {"LICENSE"}:
+        if ("SKILL.md" not in provider["required_files"]
+                or set(provider.get("support_sha256", {})) != set(provider["required_files"]) - {"SKILL.md"}
+                or set(files) != set(provider["required_files"]) | {"LICENSE"}):
             raise ValueError("dependency_file_scope_mismatch")
         for name, spec in files.items():
             if not re.fullmatch(r"[A-Za-z0-9_-]+(?:\.md)?", name):
@@ -55,13 +58,18 @@ def catalog(root=ROOT):
             if any(not re.fullmatch(r"[0-9a-f]{64}", spec[key]) for key in ("download_sha256", "installed_sha256")):
                 raise ValueError("invalid_dependency_hash")
             expected = provider["entry_sha256"] if name == "SKILL.md" else provider.get("support_sha256", {}).get(name)
-            if expected and spec["installed_sha256"] != expected:
+            if name != "LICENSE" and spec["installed_sha256"] != expected:
                 raise ValueError("dependency_provider_identity_mismatch")
             if "adaptation" in spec:
                 adaptation = spec["adaptation"]
                 if name != "SKILL.md" or not adaptation["body_marker"] or not isinstance(adaptation["prefix"], str):
                     raise ValueError("invalid_adaptation")
-        if item["license"] != "MIT" or "allow_implicit_invocation: false" not in item["agent_policy"]:
+        # Only the small, reviewed Codex policy shape is allowed, not arbitrary YAML.
+        policy = (r'(?:interface:\n  display_name: "[^"\n]+"\n  short_description: "[^"\n]+"\n)?'
+                  r'policy:\n  allow_implicit_invocation: false\n(?:#[^\n]*\n)*')
+        if (item["license"] != "MIT" or provider.get("license") != item["license"]
+                or provider.get("explicit_selection") is not True
+                or not re.fullmatch(policy, item["agent_policy"])):
             raise ValueError("missing_license_or_invocation_policy")
     return data
 
@@ -86,23 +94,30 @@ def config(root=ROOT):
     return value
 
 
+def package_hashes(item, target):
+    expected = {name: spec["installed_sha256"] for name, spec in item["files"].items()}
+    expected["agents/openai.yaml"] = sha(item["agent_policy"].encode())
+    actual = {}
+    try:
+        if target.is_symlink() or target.resolve() != target.absolute():
+            return expected, actual
+        for name in expected:
+            path = target / name
+            if path.is_file() and path.resolve() == path.absolute() and path.stat().st_size <= MAX_BYTES:
+                actual[name] = sha(path.read_bytes())
+    except (OSError, RuntimeError):
+        return expected, {}
+    return expected, actual
+
+
 def inventory(data, skills_root):
     rows = []
     for item in data["dependencies"]:
         target = skills_root / item["folder"]
         status = "missing"
         if os.path.lexists(target):
-            expected = {name: spec["installed_sha256"] for name, spec in item["files"].items()}
-            expected["agents/openai.yaml"] = sha(item["agent_policy"].encode())
-            valid = not target.is_symlink() and target.resolve() == target.absolute()
-            try:
-                for name, checksum in expected.items():
-                    path = target / name
-                    valid = (valid and path.is_file() and path.resolve().is_relative_to(target)
-                             and path.stat().st_size <= MAX_BYTES and sha(path.read_bytes()) == checksum)
-            except OSError:
-                valid = False
-            status = "installed" if valid else "existing_conflict"
+            expected, actual = package_hashes(item, target)
+            status = "installed" if actual == expected else "existing_conflict"
         rows.append({"id": item["id"], "status": status})
     return rows
 

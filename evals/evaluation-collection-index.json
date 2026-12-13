@@ -4,12 +4,12 @@
   "sources": [
     {
       "path": "evals/evals.json",
-      "sha256": "99b812002c4ee1e5dcabb837bd7f853f11f70d6c08d81f1de59af3e988e51f72",
+      "sha256": "b4eb434078a6c1f2abb68394f95ebd87a71c0c0561bdea9bc905359e81c51bc6",
       "count": 114
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "d7bcf627abf5c283affe6e589aa603f364411ecfcc15da04c576efdf7e61342b",
+      "sha256": "dd1a32d906bc5907790996abb408be3651174fbb39816fd85e8c84715d8b48f1",
       "count": 46
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "evals/v042-targeted-evals.json",
-      "sha256": "3d8dd563a777de53e6651f281cfa448085905632f92ebe6fd80dbcb552665bdd",
+      "sha256": "68d6e6a8f078f78fa5e9baa03c030ef4b33ac0dac28cd4ba5af11840d8d2976f",
       "count": 12
     },
     {
@@ -88,7 +88,7 @@
       "kind": "decision",
       "name": "idea_external_input_triage",
       "input_sha256": "9d7ef8fd8cc1480c594e49cd22ecb5f6baf84d9d720016b6a8a93bbda11c5290",
-      "checks_sha256": "afaa2d2cdb33e334d2098fdf2b382212dd7cc2c10e055230dda1059bfda70e67",
+      "checks_sha256": "e9b07fd8a5216a4c1e22075465f81f0e91ca0c9b337132dc745d7919ee0626da",
       "checks_count": 7,
       "turn_count": 1,
       "files": [],
@@ -103,7 +103,7 @@
       "kind": "decision",
       "name": "idea_internal_review_issue_pool",
       "input_sha256": "c37937fffc77852ff41644f0ed6bc27c950df1f8df18e5d615d711bf1e4d8703",
-      "checks_sha256": "c045c52ea4df3624f0c2bf792a0d6fcfe3ad69907e68285a701899a549ffc4e0",
+      "checks_sha256": "99ea5cb82787e6cf48df79888d94dc4501b4f9bd38e1f5a8ce962a698372d1df",
       "checks_count": 6,
       "turn_count": 1,
       "files": [],
@@ -1553,7 +1553,7 @@
       "kind": "decision",
       "name": "prompt_preserves_f1_to_f7_literals_and_authorization",
       "input_sha256": "b3e107940210003846c1df0178392b1aab657b1a351eb1a73bb9a6899d535895",
-      "checks_sha256": "1abddaf61b8ad2becacd5fc0dadc31a3758e96eaf852104d6739022d23f06bcc",
+      "checks_sha256": "8690539d41f1708d023a4e8d496f65cbe566bc839a44f9a043d73c554a5f6a4e",
       "checks_count": 8,
       "turn_count": 1,
       "files": [
@@ -1600,7 +1600,7 @@
       "kind": "decision",
       "name": "prompt_handoff_does_not_add_identity_gates",
       "input_sha256": "a001695ea91ab6465add9f1537f7dbfa3dfd4c47350974d4677a8f7de9d93026",
-      "checks_sha256": "952ae2bc387c6e4e993a558af72d1f002ef915d491be76d75dd1a9688a78614e",
+      "checks_sha256": "ea98dcc13d3fe63823ffd41cb98285faa1632ebf6d049bfa369c10b4ed61bfe0",
       "checks_count": 8,
       "turn_count": 1,
       "files": [
@@ -1747,7 +1747,7 @@
       "kind": "decision",
       "name": "acceptance_summary_preserves_item_states",
       "input_sha256": "85536f3cdfb59264c3f231a27d9d154cc35f0578c0bb3860432ed20a0a1737bc",
-      "checks_sha256": "a61ecdb119fa44648280bb23b803c787f6847bc91c5f665aa9a49757731fa573",
+      "checks_sha256": "2a8f6ff6453076b4dbc9e6813abbc7ebc0725aa1d44450bfefe71248580b3078",
       "checks_count": 8,
       "turn_count": 1,
       "files": [
@@ -2040,7 +2040,7 @@
       "kind": "decision",
       "name": "review_conflicting_project_status",
       "input_sha256": "53fea894ebcafc89282ee7bfa4ff686535433b03c8226d9f50048a1c921d1fa6",
-      "checks_sha256": "b7941107db5ee4016c10ccdc2bb946c388dd5f48d20320def3872018e0ce6ffe",
+      "checks_sha256": "da4f3fe838e49c22edfbdb5918c9d772f39993d19df4dca5950d2ca4b6294539",
       "checks_count": 8,
       "turn_count": 1,
       "files": [
@@ -2103,7 +2103,7 @@
       "kind": "decision",
       "name": "prd_kpi_data_contract",
       "input_sha256": "6dc9a8921d54c4356a2a4f6435dc3ac1115bb3b9c656d0d3bbb6d2a2d8d2699c",
-      "checks_sha256": "5a7be64ab8550a664fbed8a49b826cde978440e8974500379e509a76ee9fa13d",
+      "checks_sha256": "456422596e275a7f51b34a24ef5ee9ecc995e37c8cfc1bd019d1bbacd3d7ebae",
       "checks_count": 9,
       "turn_count": 1,
       "files": [
@@ -2217,7 +2217,7 @@
       "kind": "decision",
       "name": "prd_ai_agent_safety_and_evaluation",
       "input_sha256": "16d1d99dcea3df61fa8cab5a6cbec5b2621cd0b9418105632b85fd4997e58dad",
-      "checks_sha256": "2ec1be663ed8982f09fe3498e557004c8f26d8b06901c0bfb1ae2b841dd7e0fd",
+      "checks_sha256": "1d35b225ae5fb65f5a580181eabcea9f61707ce19d02f02dca2de347bc505e88",
       "checks_count": 9,
       "turn_count": 1,
       "files": [],
@@ -3420,7 +3420,7 @@
       "kind": "decision",
       "name": "v042_scoped_retry_and_optional_timeout",
       "input_sha256": "bb22829547dc610a3f584b9e015509d1e8f6a18fb0c333818f03a65971c1cf7f",
-      "checks_sha256": "888f94221322e1edf86a6af8f69c5390f8f5dea8c7331485ff424c267aa3c23e",
+      "checks_sha256": "7172268827366445367e90d09c6a1ad22d4f11534638a6714ecb0a6179ff5ae0",
       "checks_count": 7,
       "turn_count": 1,
       "files": [],

@@ -8,12 +8,14 @@ import unittest
 from unittest.mock import patch
 
 import provider_routing as routing
+import provider_dependencies as deps
 
 
 class ProviderTests(unittest.TestCase):
     def setUp(self):
         self.rows = routing.registry()
         self.observed = {p["id"]: {"adapter_ready": True} for p in self.rows}
+        self.observed["matt-to-questionnaire-pilot"]["package_sha256"] = "f" * 64
         self.request = {"capability": "questionnaire", "entry": "/idea", "delivery_mode": "team_pm",
                         "selected_provider": "matt-to-questionnaire-pilot", "explicit_selection": True}
 
@@ -68,7 +70,10 @@ class ProviderTests(unittest.TestCase):
         return dict(question_sha256="a" * 64, object_sha256="b" * 64, **changes)
 
     def receipt(self, provider="matt-to-questionnaire-pilot", capability="questionnaire"):
-        return {"provider": provider, "capability": capability, **self.context()}
+        result = {"provider": provider, "capability": capability, **self.context()}
+        if capability == "questionnaire":
+            result["package_sha256"] = "f" * 64
+        return result
 
     def test_legacy_names_do_not_prove_reusable_evidence(self):
         result = self.decide(completed_providers=["matt-to-questionnaire-pilot"])
@@ -78,6 +83,16 @@ class ProviderTests(unittest.TestCase):
     def test_deduplication(self):
         result = self.decide(evidence_context=self.context(), completion_receipts=[self.receipt()])
         self.assertEqual(result["state"], "reuse")
+
+    def test_old_or_missing_pilot_package_identity_never_reuses(self):
+        legacy = self.receipt()
+        del legacy["package_sha256"]
+        for receipt in (legacy, dict(legacy, package_sha256="e" * 64)):
+            result = self.decide(evidence_context=self.context(), completion_receipts=[receipt])
+            self.assertEqual(result["state"], "ready")
+            self.assertEqual(result["reuse_providers"], [])
+        with self.assertRaises(ValueError):
+            self.decide(evidence_context=self.context(), completion_receipts=[dict(legacy, package_sha256="bad")])
 
     def test_different_question_snapshot_capability_or_provider_is_not_reused(self):
         for field, value in (("question_sha256", "c" * 64), ("object_sha256", "d" * 64),
@@ -174,6 +189,39 @@ class ProviderTests(unittest.TestCase):
             result = routing.probe([row], Path(temp))
         self.assertTrue(result[row["id"]]["installed"])
         self.assertFalse(result[row["id"]]["adapter_ready"])
+
+    def test_broken_pilot_lock_does_not_block_code_review(self):
+        with patch.object(deps, "catalog", side_effect=ValueError("bad lock")):
+            observed = routing.probe(self.rows, Path("missing"), which=lambda _: "fake", help_probe=lambda _: True)
+        self.assertFalse(observed["matt-domain-modeling-pilot"]["adapter_ready"])
+        self.assertFalse(observed["matt-to-questionnaire-pilot"]["adapter_ready"])
+        self.assertTrue(observed["matt-code-review-adapter"]["adapter_ready"])
+        self.assertTrue(observed["ocr-delegate"]["adapter_ready"])
+
+    def test_pilot_readiness_requires_full_locked_package(self):
+        item = deps.catalog()["dependencies"][0]
+        row = next(p for p in self.rows if p["id"] == item["id"])
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / row["folder"]
+            (folder / "agents").mkdir(parents=True)
+            for name, spec in item["files"].items():
+                (folder / name).write_bytes(name.encode())
+                spec["installed_sha256"] = deps.sha(name.encode())
+            (folder / "agents/openai.yaml").write_bytes(item["agent_policy"].encode())
+            row["entry_sha256"] = deps.sha(b"SKILL.md")
+            row["support_sha256"] = {name: deps.sha(name.encode()) for name in row["support_sha256"]}
+            with patch.object(deps, "catalog", return_value={"dependencies": [item]}):
+                def observe():
+                    return routing.probe([row], Path(temp))[row["id"]]
+                self.assertTrue(observe()["adapter_ready"])
+                self.assertEqual(observe()["package_sha256"], deps.identity(item))
+                for name in ("GLOSSARY-FORMAT.md", "ADR-FORMAT.md", "LICENSE", "agents/openai.yaml"):
+                    path = folder / name
+                    original = path.read_bytes()
+                    path.write_bytes(b"changed")
+                    with self.subTest(name=name):
+                        self.assertFalse(observe()["adapter_ready"])
+                    path.write_bytes(original)
 
     def test_path_hit_without_successful_help_is_not_ready(self):
         result = routing.probe(self.rows, Path("missing-fixture-root"), which=lambda _: "fixture-ocr",

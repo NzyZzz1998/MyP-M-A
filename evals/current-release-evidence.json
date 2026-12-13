@@ -1,59 +1,77 @@
 {
   "schema_version": 1,
-  "skill_version": "0.43.0",
+  "skill_version": "0.44.0",
   "kind": "release-evidence-index",
-  "release_state": "remote-synced",
-  "publication": {
-    "date": "2026-10-19",
-    "branch": "main",
-    "release_content_commit": "c0ab8cbab3674dfe44749ee5d441cdcef03484b2",
-    "tag": "v0.43.0",
-    "tag_type": "annotated",
-    "tag_target": "final-publication-status-commit",
-    "test_commit_unchanged": "85b96d61785f9c1f00a9ce8dd2628953bf687040",
-    "github_release_created": false,
-    "regression_rerun": false
+  "release_state": "local-committed",
+  "publication": null,
+  "decision": "notes/v0.44-field-maintenance.md",
+  "technical_verdict": "targeted-pass",
+  "known_risks_source": "notes/skill-improvement-backlog.md",
+  "previous_release": {
+    "skill_version": "0.43.0",
+    "index": "evals/release-evidence-v043.json",
+    "sha256": "d83abc7e236dc3e304534ef4d0f352f26a304ecbdf0f15a445df15c30c46b09a"
   },
-  "decision": "notes/v0.43-stable-decision.md",
-  "technical_verdict": "partial",
-  "known_risk_disposition": "accepted-not-fixed",
-  "known_risks": ["K-01", "K-02", "K-03", "K-04", "K-05/B-01"],
-  "known_risks_source": "notes/maintenance-closeout-20261018.md",
-  "candidate_identity": "notes/v0.43-candidate-identity.md",
   "closure_base": {
-    "branch": "test",
-    "commit": "85b96d61785f9c1f00a9ce8dd2628953bf687040"
+    "branch": "maintenance/v044-field-feedback",
+    "commit": "e62cc9ba7abf2ab69be4d9779cb6a85cb7b1ec06"
   },
   "behavior_evidence": {
-    "mode": "inherited-full-regression",
-    "run_id": "mypm-current-final-dual-medium-20261018",
-    "original_label": "v0.42 maintenance working tree before v0.43 naming",
-    "parent_commit": "deecc50b8865c26c73a2dff0ceaae8f66174c64f",
-    "runtime_snapshot_sha256": "8538fdb179a6be7f19a830120c185094e53d06df20918b80a5f09f3baea1e926",
-    "models": ["gpt-6.1-sol", "gpt-6-astra"],
-    "reasoning_effort": "medium",
-    "tasks_per_model": 245,
-    "valid_tasks": 490,
-    "reply_checkpoints": 496,
-    "closed_execution_and_grading_agents": 264,
-    "summaries": [
-      "notes/evaluation-history.md#current-final-dual-medium-20261018",
-      "notes/current-candidate-final-acceptance-20261018.md"
+    "mode": "full-before-repair-then-targeted",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol"
     ],
+    "reasoning_effort": "high",
+    "runtime_snapshot_sha256": "2292a99f21d6a43a2cba4b2fb48840871a29eeb3c099360584edc46e028cab73",
+    "full_rerun_on_final_snapshot": false,
     "raw_evidence_availability": "maintainer-local-not-bundled",
-    "maintainer_local_root": "E:/codex/skill-evals/mypm-current-final-dual-medium-20261018",
-    "files": [
-      {"path": "summary.md", "sha256": "2276dc494af5bf267ab14ee443e57c335df25429b5cc3ff639a44562c8232127"},
-      {"path": "final-audit.json", "sha256": "34d12ff7863dec985a751aedced38159d63947278b1a9b72e75bbc092f38f82e"},
-      {"path": "final-assessment.json", "sha256": "0a49da41b2e0edc5b8ac48899fea95ef1a2c5c723fe02528c834b4cb25e58f69"},
-      {"path": "raw-findings.json", "sha256": "9b586fe7ccccba6ba7ae585718922cf0cb58f541d5b9536f281f7772410345be"}
+    "summaries": [
+      "notes/evaluation-history.md",
+      "notes/v0.44-field-maintenance.md"
+    ],
+    "runs": [
+      {
+        "run_id": "mypm-v043-v044-astra63-sol62-high-20261212",
+        "mode": "pre-repair-full",
+        "runtime_snapshot_sha256": "f81d42a714a9ddd312dfa6fc29fbc68bf7ceab3e15ad885a6899ba85c5c3f12e",
+        "baseline_version": "0.43.0",
+        "valid_tasks": 490,
+        "baseline_valid_tasks": 490,
+        "summary": "summary.json",
+        "sha256": "0460f50098bcb0afae52b0f0d5f91753bdc67402f73bf5555960a66f57bd26ad"
+      },
+      {
+        "run_id": "mypm-v044-repair-20261213",
+        "mode": "targeted-pre-post",
+        "runtime_snapshot_sha256": "3e1358b4d344cd1e9ccbeb6957934c2554657c1ebe2fcfc8a5a9744a63eb0bca",
+        "valid_tasks": 16,
+        "baseline_valid_tasks": 16,
+        "summary": "reviewed.json",
+        "sha256": "1591ec2c132c9f4597e938534bf021d711641485fe8fc81ac203d44a823274f1"
+      },
+      {
+        "run_id": "mypm-v044-closeout-20261213",
+        "mode": "targeted-closeout",
+        "runtime_snapshot_sha256": "866875fd2d4e8f54158381266aeda51a875df749ea2acb92a5d15a6089944b52",
+        "valid_tasks": 12,
+        "summary": "audit.json",
+        "sha256": "1153f1da5cce0d6565611db7b1cc9d722cfad9b70f19ff1daa1b2230845778b8"
+      },
+      {
+        "run_id": "mypm-v044-closeout-20261213/review-only",
+        "mode": "review-only",
+        "runtime_snapshot_sha256": "2292a99f21d6a43a2cba4b2fb48840871a29eeb3c099360584edc46e028cab73",
+        "valid_tasks": 4,
+        "summary": "audit.json",
+        "sha256": "8281791f989b3d0f914e0ab764a5f54af02ef66b63223d59fa20f347a3109da7"
+      }
     ]
   },
   "inheritance_boundary": [
-    "Version naming and later provider-name wording changes were not separately model-tested; current files are not byte-identical to the frozen runtime.",
-    "This closure changes only release documentation and evaluation evidence pointers/derived metadata; it is not a new behavior run.",
-    "Original scores, failed/unverified assertions and partial technical verdict remain unchanged; no unified quality score.",
-    "The Stable decision alone did not authorize publication; the later authorized main/tag publication is recorded separately and does not imply a GitHub Release."
+    "Historical full results and targeted results stay with their original snapshots. No combined score or replacement of prior answers.",
+    "The last change affects references/review.md only. PRD and prompt results are inherited from the preceding snapshot; tool traces show neither loaded the changed file.",
+    "Local status does not imply publication."
   ],
   "differential_panel": null,
   "historical_selection_snapshot": {

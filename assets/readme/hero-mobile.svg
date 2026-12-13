@@ -1,26 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="808" viewBox="0 0 720 808" role="img" aria-labelledby="title desc">
-  <title id="title">MyP-M-A：写清需求，按证据验收</title>
-  <desc id="desc">ClipNote 合成案例：128 项自动测试通过，实测配置未保存，升级保留配置仍需验证，暂不可发布。</desc>
-  <rect width="720" height="808" rx="18" fill="#0B1B17"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="700" viewBox="0 0 720 700" role="img" aria-labelledby="title desc">
+  <title id="title">MyP-M-A · 中文产品经理 Skill</title>
+  <desc id="desc">从需求判断、PRD 到交付验收。客服工作台示例：采纳只替换编辑框内容，保存成功才更新草稿，客服确认发送后才向客户发出消息。</desc>
+  <rect x="1" y="1" width="718" height="698" rx="16" fill="#F5FAF6" stroke="#C7DFD3" stroke-width="2"/>
+  <path fill="#092F2A" d="M0 174V16Q0 0 16 0H704Q720 0 720 16V174Z"/>
   <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-    <text x="42" y="68" font-size="27" font-weight="640" fill="#77EBB6">中文产品经理 Skill   /   Vibe Coding</text>
-    <text x="42" y="176" font-size="92" font-weight="760" fill="#FAFAF1">MyP-M-A</text>
-    <text x="42" y="252" font-size="43" font-weight="700" fill="#FAFAF1">写清需求，按证据验收</text>
-    <text x="42" y="308" font-size="30" font-weight="470" fill="#C1D3CC">从一份 PRD 到一次发布判断</text>
-    <path d="M42 348 L678 348" stroke="#39534B" stroke-width="2"/>
-    <text x="42" y="407" font-size="26" font-weight="560" fill="#A2C0B3">ClipNote v1.2   /   合成验收示例</text>
-    <text x="42" y="472" font-size="37" font-weight="700" fill="#FAFAF1">128 项测试通过，能发布吗？</text>
-    <path d="M42 508 L678 508" stroke="#39534B" stroke-width="2"/>
-    <rect x="42" y="535" width="6" height="27" rx="3" fill="#77EBB6"/>
-    <text x="64" y="559" font-size="31" font-weight="650" fill="#77EBB6">通过</text>
-    <text x="232" y="559" font-size="30" font-weight="500" fill="#FAFAF1">候选包可启动</text>
-    <path d="M42 588 L678 588" stroke="#39534B" stroke-width="2"/>
-    <rect x="42" y="615" width="6" height="27" rx="3" fill="#FFA598"/>
-    <text x="64" y="639" font-size="31" font-weight="650" fill="#FFA598">未通过</text>
-    <text x="232" y="639" font-size="30" font-weight="500" fill="#FAFAF1">提示保存成功，配置仍是旧值</text>
-    <path d="M42 668 L678 668" stroke="#39534B" stroke-width="2"/>
-    <rect x="42" y="695" width="6" height="27" rx="3" fill="#F4C276"/>
-    <text x="64" y="719" font-size="31" font-weight="650" fill="#F4C276">待验证</text>
-    <text x="232" y="719" font-size="30" font-weight="500" fill="#FAFAF1">升级后能否保留配置</text>
-  </g>
+    <g transform="translate(42 27) scale(0.77)"><path fill="#9BF2C8" d="M9 0H44L70 26V80Q70 88 62 88H9Q0 88 0 79V9Q0 0 9 0Z"/><path fill="#4C9F83" d="M44 0V18Q44 26 52 26H70Z"/><path fill="none" stroke="#092F2A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M16 23h13M16 38h36M17 59l11 11 25-23"/></g>
+    <text x="113" y="81" font-size="62" font-weight="700" fill="#F8FFFB" text-anchor="start">MyP-M-A</text>
+    <text x="678" y="72" font-size="26" font-weight="600" fill="#9BF2C8" text-anchor="end">中文产品经理 Skill</text>
+    <text x="42" y="143" font-size="30" font-weight="600" fill="#F8FFFB" text-anchor="start">评审需求，写 PRD，验收交付</text>
+    <path stroke="#F9C26D" stroke-width="6" d="M42 174h80"/>
+    <text x="42" y="236" font-size="36" font-weight="700" fill="#102F29" text-anchor="start">采纳了 AI 草稿，客户就能看到吗？</text>
+    <text x="678" y="142" font-size="26" font-weight="650" fill="#F9C26D" text-anchor="end">v0.44  /  PRD 示例</text>
+    <path d="M42 264H678" stroke="#CFDED6" stroke-width="2"/>
+    <g transform="translate(81 330)"><circle r="38" fill="#D9F2E6"/><path d="M-16 14l3-11 18-18q4-4 8 0l2 2q4 4 0 8L-3 12zM1-11l10 10M-16 18h33" fill="none" stroke="#00694E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="137" y="324" font-size="35" font-weight="700" fill="#102F29" text-anchor="start">采纳</text>
+    <text x="137" y="369" font-size="28" font-weight="500" fill="#375950" text-anchor="start">替换编辑框内容</text>
+    <path d="M42 400H678" stroke="#CFDED6" stroke-width="2"/>
+    <g transform="translate(81 466)"><circle r="38" fill="#D9F2E6"/><path d="M-16-16H9l7 7v25h-32zM-8-16v11H7v-11M-8 16V4H8v12" fill="none" stroke="#00694E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="137" y="460" font-size="35" font-weight="700" fill="#102F29" text-anchor="start">保存成功</text>
+    <text x="137" y="505" font-size="28" font-weight="500" fill="#375950" text-anchor="start">更新已保存的草稿</text>
+    <path d="M42 536H678" stroke="#CFDED6" stroke-width="2"/>
+    <g transform="translate(81 602)"><circle r="38" fill="#F9E5BD"/><path d="M-18-2l36-15-10 35-10-13zM-2 5l20-22" fill="none" stroke="#754806" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="137" y="596" font-size="35" font-weight="700" fill="#102F29" text-anchor="start">确认发送</text>
+    <text x="137" y="641" font-size="28" font-weight="500" fill="#375950" text-anchor="start">向客户发出消息</text>
+    </g>
 </svg>

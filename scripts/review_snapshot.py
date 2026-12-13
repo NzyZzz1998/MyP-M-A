@@ -314,10 +314,15 @@ def ocr_rules(path, executable=None, runner=run_ocr):
     if not paths:
         return {"status": "skipped", "reason": "no_reviewable_files", "invocation": "not_attempted"}
     outputs, covered = [], set()
+    # Rule selection depends on the target ref. The CLI has no index-only rule context.
+    target = manifest["target"]
+    command_base = [str(executable), "delegate", "rule"]
+    if target == "head":
+        command_base.extend(["--from", manifest["base"], "--to", manifest["head"]])
     # Small bounded batches avoid platform argument limits; no agents or model calls.
     for offset in range(0, len(paths), 20):
         batch = paths[offset:offset + 20]
-        command = [str(executable), "delegate", "rule", "--format", "json", "--", *batch]
+        command = [*command_base, "--format", "json", "--", *batch]
         result = runner(command, repo)
         format_used = "json"
         if result.returncode:
@@ -325,13 +330,15 @@ def ocr_rules(path, executable=None, runner=run_ocr):
             unsupported = "unknown flag: --format" in error or "flag provided but not defined: -format" in error
             if not unsupported:
                 raise ValueError("ocr_rule_failed")
-            command = [str(executable), "delegate", "rule", "--", *batch]
+            command = [*command_base, "--", *batch]
             result = runner(command, repo)
             format_used = "text-legacy"
         if result.returncode or not result.stdout.strip():
             raise ValueError("ocr_rule_failed_or_empty")
         if format_used == "json":
-            covered.update(rule_coverage(json.loads(result.stdout), batch))
+            matched = rule_coverage(json.loads(result.stdout), batch)
+            if target != "index":
+                covered.update(matched)
         outputs.append({"paths": batch, "command": command, "format": format_used,
                         "stdout": result.stdout, "stdout_sha256": sha(result.stdout.encode("utf-8"))})
     if not freshness(path)["fresh"]:
@@ -339,6 +346,8 @@ def ocr_rules(path, executable=None, runner=run_ocr):
     uncovered = sorted(set(paths) - covered)
     status = "rules_loaded" if not uncovered else "rules_partial" if covered else "rules_unverified"
     return {"status": status, "provider": "ocr-delegate", "invocation": "succeeded",
+            "rule_context": "head" if target == "head" else "worktree",
+            "target": target,
             "covered_paths": sorted(covered), "uncovered_paths": uncovered,
             "snapshot_sha256": manifest["snapshot_sha256"], "version": version.stdout.strip(),
             "outputs": outputs, "review_performed": False, "independent": False,

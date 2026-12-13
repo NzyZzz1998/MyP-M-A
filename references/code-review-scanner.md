@@ -114,6 +114,8 @@ python scripts/review_snapshot.py ocr-rules --manifest <证据目录>/manifest.j
 
 OCR 接入时先检查本机实际帮助。支持 JSON 的 CLI 使用 `ocr delegate preview --format json` 与 `ocr delegate rule --format json <files>`；只有明确“不支持 format 参数”才退回文本，不将认证/路径错误当版本兼容。禁止自动安装。
 
+按冻结目标取规则：`head` 传冻结的 `--from` 与 `--to` 提交，文本回退不能丢失范围；`working` 取工作区规则。`index` 无专用规则上下文，工作区结果仅供参考，标 `rules_unverified`，不据此认定暂存快照已覆盖。
+
 live preview 只作覆盖交叉核对，不能替换冻结副本。reviewer 使用冻结的 before/after 和 diff，OCR 仅提供对应语言规则；规则请求按实际文件清单，不含跳过的敏感项。归档实际版本、命令、原输出及哈希；前后 verify 不一致则相关报告失效。使用 range/index 时也按冻结清单对齐，不能用 OCR 默认 workspace 结果冒充所选目标。
 
 助手 `ocr-rules` 只调用版本与 delegate rule，不调用 review/scan/模型，不以 live preview 作事实源。JSON 必须符合实际 `schema_version="1"`：规则组具有有效身份、非空规则和请求内文件；空对象、未知版本、重复组或意外文件不能称已加载。`rules_loaded` 仅代表所有请求文件的规则已取得，实际代码判断仍由 reviewer 完成；`rules_partial` 明列 covered_paths / uncovered_paths，旧版文本只能标 `rules_unverified`，不能声称已证明文件覆盖。CLI 缺失返回 blocked；小样本模拟只验证适配流程，不算 OCR 接通。

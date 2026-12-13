@@ -1,8 +1,23 @@
 ﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 function Read-Text([string]$Path) { Get-Content -LiteralPath (Join-Path $root $Path) -Raw -Encoding UTF8 }
-function Assert-Guards([string]$Prompt, [string]$Acceptance, [string]$Visual, [string]$Local, [string]$Review, [string]$Data, [string]$Workflow, [string]$Prd) {
+function Assert-Guards([string]$Prompt, [string]$Acceptance, [string]$Visual, [string]$Local, [string]$Review, [string]$Data, [string]$Workflow, [string]$Prd, [string]$Idea) {
     foreach ($pair in @(
+        @($Prompt, '只核对不等于授权补测'),
+        @($Workflow, '在已有重测授权内'),
+        @($Review, '覆盖清单不证明执行通过'),
+        @($Review, '明列用户排除的范围'),
+        @($Review, '核查运行机制与验证可靠性'),
+        @($Review, '不把局部试点当作全部必验范围'),
+        @($Prd, '同一对象的当前输入与其保存基线'),
+        @($Prd, '逐项核对未决事项的去向'),
+        @($Idea, '同时命中或全部落空'),
+        @($Prd, '同一编号只能指向同一条规则'),
+        @($Prd, '没有结束时间'),
+        @($Acceptance, '当前包已有结果不算本轮新测'),
+        @($Workflow, '失效的是旧证据对新对象的适用性'),
+        @($Prompt, '独立对象只交接、不授权执行'),
+        @($Prompt, '停止该项并记录未完成及原因'),
         @($Prd, '互斥方案不能同时要求通过'),
         @($Prd, '按指标名或 ID'),
         @($Prompt, '阶段不能证明资产不存在'),
@@ -40,9 +55,19 @@ function Assert-Guards([string]$Prompt, [string]$Acceptance, [string]$Visual, [s
 $texts = @((Read-Text 'references/prompt.md'), (Read-Text 'references/acceptance.md'),
            (Read-Text 'references/visual-delivery.md'), (Read-Text 'references/local-memory-diagnostics.md'),
            (Read-Text 'references/review.md'), (Read-Text 'references/data-analysis.md'),
-           (Read-Text 'references/workflow-control.md'), (Read-Text 'references/prd.md'))
+           (Read-Text 'references/workflow-control.md'), (Read-Text 'references/prd.md'),
+           (Read-Text 'references/idea.md'))
 Assert-Guards @texts
 $mutations = @(
+    @{i=0;t='只核对不等于授权补测'}, @{i=6;t='在已有重测授权内'},
+    @{i=4;t='覆盖清单不证明执行通过'},
+    @{i=4;t='明列用户排除的范围'}, @{i=4;t='核查运行机制与验证可靠性'},
+    @{i=4;t='不把局部试点当作全部必验范围'},
+    @{i=7;t='同一对象的当前输入与其保存基线'}, @{i=7;t='逐项核对未决事项的去向'},
+    @{i=8;t='同时命中或全部落空'}, @{i=7;t='同一编号只能指向同一条规则'},
+    @{i=7;t='没有结束时间'}, @{i=1;t='当前包已有结果不算本轮新测'},
+    @{i=6;t='失效的是旧证据对新对象的适用性'},
+    @{i=0;t='独立对象只交接、不授权执行'}, @{i=0;t='停止该项并记录未完成及原因'},
     @{i=7;t='互斥方案不能同时要求通过'}, @{i=7;t='按指标名或 ID'},
     @{i=0;t='阶段不能证明资产不存在'}, @{i=0;t='未提供写“未提供，待核对”'},
     @{i=1;t='明确要求签名时阻塞该安装器'}, @{i=1;t='要求未提供时列待核实风险与签名建议'},

@@ -71,7 +71,7 @@
 
 企业协作或外部数据取证不绑定具体插件。需要跨系统对齐对象或读取产品指标时，按需读取 `references/enterprise-adapters.md`：先生成只读证据信封，再把事实带回当前入口。插件已安装不代表对象可读；读取成功也不授权评论、建任务、改文档、推送或更新仪表盘。
 
-正式出图读 `references/visual-delivery.md`，数值图再读 `chart-delivery.md`。diagram-design 最近缓存身份为 `2.5.5` / commit `29917724f832f0dff2faf4ec583c6c603bed11ba` / MIT，但 skill frontmatter 仍为 `2.4`；每轮必须重探实际缓存、当前可调用性与调用结果。Lieflat 为 PolyForm Noncommercial；商业任务无单独授权时禁用并降级，不复制模板。
+正式出图读 `references/visual-delivery.md`，数值图再读 `chart-delivery.md`。diagram-design 每轮必须重探实际来源、版本、许可、可调用性与调用结果；缓存与入口版本不一致时分列，不沿用历史身份。Lieflat 为 PolyForm Noncommercial；商业任务无单独授权时禁用并降级，不复制模板。
 
 ## 四个入口的工具策略
 

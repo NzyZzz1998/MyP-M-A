@@ -26,9 +26,17 @@
 
 Python 可用时，用 `scripts/provider_routing.py probe --skills-root <宿主实际技能根>` 获取身份；不提供根时仅检查本 Skill 的相邻目录与 PATH，不扫描整个机器。`plan` 从 stdin 接收请求，输出权限与选路决定；**它不会调用 Skill、运行 OCR、授权写文件或隔离 Agent**，也不是安全沙箱。没有 Python 可按相同表逐项检查，无强制安装。
 
-文件适配仅在用户选择后读取已确认路径及必要附件，记录 `file-adapter/current-agent`；这不是宿主原生 Skill 调用。来源哈希变化时先评审差异并更新验证，不能静默当旧版通过。
+文件适配仅在用户选择后读取已确认路径及必要附件，记录 `file-adapter/current-agent`；这不是宿主原生 Skill 调用。两个 pilot 须同时核对固定来源、适配后入口、附件、LICENSE 与 `agents/openai.yaml`。旧包、哈希漂移或缺失来源锁不就绪，保留原目录，按缺项降级；补装器不会更新已有目录，换锁不继承旧补装授权。
 
-复用时传 `evidence_context={question_sha256,object_sha256}`，以及 `completion_receipts=[{provider,capability,question_sha256,object_sha256}]`。问题哈希绑定当前完整问题及约束，对象哈希绑定实际输入/代码快照；两项必须是从本轮事实源计算的 SHA-256。仅四项全部匹配且 provider 身份仍就绪才复用；旧 `completed_providers` 名称列表兼容接收但不作为凭据。调用者须核对原报告真实存在、覆盖与新鲜度；preflight 只校验字段和匹配关系，不替调用者证明报告内容。双审只跳过已核实的那一审。
+复用时传 `evidence_context={question_sha256,object_sha256}`，以及 `completion_receipts=[{provider,capability,question_sha256,object_sha256}]`。问题哈希绑定当前完整问题及约束，对象哈希绑定实际输入/代码快照；两项必须是从本轮事实源计算的 SHA-256。四项必须匹配且 provider 仍就绪。两个文件 pilot 的回执还必须带原调用时 probe 返回的 `package_sha256`（完整锁项指纹，含 commit、文件哈希及策略），缺失或不匹配时不复用，禁止拿当前指纹回填旧回执。旧 `completed_providers` 名称列表不作为凭据。调用者须核对原报告真实存在、覆盖与新鲜度；preflight 不替调用者证明报告内容。双审只跳过已核实的那一审。
+
+## 来源与适配
+
+注册表的 `upstream_release` / `upstream_commit` 是已审查的上游参考，不从浮动分支安装，不代表本机版本。来源变化须重新核验；上游说明不授予新增操作权限。
+
+- 两项试点均保留显式选择及 `allow_implicit_invocation: false`。领域附件改为 `GLOSSARY-FORMAT.md`；沿用已有术语源，不迁移、改名或双写项目的 CONTEXT / GLOSSARY。创建或修改词汇、映射、目录或 ADR 前确认路径和具体差量。问卷只要草稿就不写文件，不代发。
+- code-review 的 `adapted_from_commit` 保留内置方法原始出处。按新版 Standards 轴检查目标范围适用的规范，特别是 `CODING_STANDARDS.md` 与 `CONTRIBUTING.md`；Spec 只用已获准的来源。不继承上游 setup、tracker 访问或并发派发。获准隔离双审仍需独立新上下文和实际返回的原报告。
+- OCR 的 `tested_cli_baseline_commit` 是历史实测基线。当前版本与选项以本机探测为准。使用 delegate 的 range / commit 模式时，preview 和 rule 须支持并传入相同目标参数；未传参的工作区结果不证明历史目标覆盖。未确认匹配时标待验证，不自动升级 CLI、改用远端模型或替换冻结快照。
 
 ## 输入输出与降级
 

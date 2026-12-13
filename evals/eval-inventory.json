@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "generator_version": 1,
-  "skill_version": "0.43.0",
+  "skill_version": "0.44.0",
   "purpose": "派生评测资产账本；题面和断言保留在各自的源文件中。",
   "generated_from": [
     {
       "path": "evals/evals.json",
-      "sha256": "99b812002c4ee1e5dcabb837bd7f853f11f70d6c08d81f1de59af3e988e51f72"
+      "sha256": "b4eb434078a6c1f2abb68394f95ebd87a71c0c0561bdea9bc905359e81c51bc6"
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "d7bcf627abf5c283affe6e589aa603f364411ecfcc15da04c576efdf7e61342b"
+      "sha256": "dd1a32d906bc5907790996abb408be3651174fbb39816fd85e8c84715d8b48f1"
     },
     {
       "path": "evals/trigger-evals.json",
@@ -38,7 +38,7 @@
     },
     {
       "path": "evals/evaluation-policy.json",
-      "sha256": "ec108af4f78e9b4941a2b0c4b001902727d7588eabfee2ddb351f0c73ca48aa4"
+      "sha256": "352593a19b0c8ec1594b3512a6773baee559b000bbea50fb2daff97f3dfb5e0c"
     }
   ],
   "summary": {

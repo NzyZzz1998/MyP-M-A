@@ -29,6 +29,7 @@ class DependencyTests(unittest.TestCase):
         self.item["files"]["SKILL.md"]["adaptation"] = {"body_marker": "# Body\n", "prefix": "new-header\n"}
         self.data = {"schema_version": 1, "dependencies": [self.item], "manual_only": ["ocr"], "bundled": ["matt"]}
         self.registry = {"providers": [{"id": "domain-fixture", "folder": "domain-fixture", "kind": "installed-file-adapter",
+                                         "upstream_repo": self.item["repo"], "license": "MIT", "explicit_selection": True,
                                          "upstream_commit": "a" * 40, "required_files": ["SKILL.md"],
                                          "entry_sha256": deps.sha(self.final)}]}
         self.write_data()
@@ -121,6 +122,46 @@ class DependencyTests(unittest.TestCase):
         self.write_data()
         self.assertEqual(self.sync()["dependencies"][0]["status"], "consent_required")
         self.assertEqual(self.calls, [])
+
+    def test_new_pin_does_not_inherit_consent_or_replace_old_install(self):
+        self.enable()
+        self.sync()
+        self.calls.clear()
+        self.item["commit"] = self.registry["providers"][0]["upstream_commit"] = "b" * 40
+        spec = self.item["files"]["SKILL.md"]
+        spec["installed_sha256"] = self.registry["providers"][0]["entry_sha256"] = "c" * 64
+        self.write_data()
+        self.assertEqual(self.sync()["dependencies"][0]["status"], "existing_conflict")
+        folder = self.skills / self.item["folder"]
+        self.assertEqual((folder / "SKILL.md").read_bytes(), self.final)
+        folder.rename(self.skills / "backed-up-fixture")
+        self.assertEqual(self.sync(retry=True)["dependencies"][0]["status"], "consent_required")
+        self.assertEqual(self.calls, [])
+
+    def test_real_catalog_pilot_boundaries(self):
+        domain, questionnaire = deps.catalog()["dependencies"]
+        self.assertEqual(set(domain["files"]), {"SKILL.md", "GLOSSARY-FORMAT.md", "ADR-FORMAT.md", "LICENSE"})
+        self.assertEqual(set(questionnaire["files"]), {"SKILL.md", "LICENSE"})
+        for item in (domain, questionnaire):
+            prefix = item["files"]["SKILL.md"]["adaptation"]["prefix"]
+            self.assertIn("Run only after explicit user invocation.", prefix)
+            self.assertIn("allow_implicit_invocation: false", item["agent_policy"])
+        self.assertIn("obtain confirmation", domain["files"]["SKILL.md"]["adaptation"]["prefix"])
+        self.assertIn("Never send", questionnaire["files"]["SKILL.md"]["adaptation"]["prefix"])
+
+    def test_registry_and_invocation_drift_rejected(self):
+        provider = self.registry["providers"][0]
+        for key, value in (("upstream_repo", "other/skills"), ("explicit_selection", False), ("license", "other")):
+            original = provider[key]
+            provider[key] = value
+            self.write_data()
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                deps.catalog(self.root)
+            provider[key] = original
+        self.item["agent_policy"] += "  allow_implicit_invocation: true\n"
+        self.write_data()
+        with self.assertRaises(ValueError):
+            deps.catalog(self.root)
 
     def test_configuration_not_portable_authorization(self):
         self.enable()

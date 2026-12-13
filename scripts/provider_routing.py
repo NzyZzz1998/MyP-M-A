@@ -1,13 +1,17 @@
 """Read-only provider identity probe and routing preflight; never dispatches tools."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+
+if __package__:
+    from . import provider_dependencies as deps
+else:
+    import provider_dependencies as deps
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +24,7 @@ FIELDS = {"capability", "entry", "delivery_mode", "selected_provider", "explicit
           "completed_providers", "evidence_context", "completion_receipts"}
 
 
-def reusable_receipts(request):
+def reusable_receipts(request, rows, observations):
     keys = {"question_sha256", "object_sha256"}
     context = request.get("evidence_context")
     def valid_hashes(value):
@@ -32,11 +36,19 @@ def reusable_receipts(request):
     if not isinstance(receipts, list):
         raise ValueError("invalid_completion_receipts")
     reusable = set()
+    pilots = {row["id"] for row in rows if row["kind"] == "installed-file-adapter"}
+    fields = keys | {"provider", "capability"}
     for receipt in receipts:
-        if (not isinstance(receipt, dict) or set(receipt) != keys | {"provider", "capability"}
+        if (not isinstance(receipt, dict) or set(receipt) - {"package_sha256"} != fields
                 or not isinstance(receipt["provider"], str)
                 or receipt["capability"] not in CAPABILITIES or not valid_hashes(receipt)):
             raise ValueError("invalid_completion_receipt")
+        pid = receipt["provider"]
+        package = receipt.get("package_sha256")
+        if "package_sha256" in receipt and (not isinstance(package, str) or not re.fullmatch(r"[0-9a-f]{64}", package)):
+            raise ValueError("invalid_completion_receipt")
+        if pid in pilots and (not package or package != observations.get(pid, {}).get("package_sha256")):
+            continue
         if (context is not None and receipt["capability"] == request.get("capability")
                 and all(receipt[key] == context[key] for key in keys)):
             reusable.add(receipt["provider"])
@@ -81,21 +93,32 @@ def cli_help(executable):
 
 def probe(rows, skills_root, root=ROOT, which=shutil.which, help_probe=cli_help):
     result = {}
+    try:
+        packages = {p["id"]: p for p in deps.catalog(root)["dependencies"]}
+    except (OSError, ValueError, TypeError, KeyError):
+        # An unreadable pilot lock cannot authorize a file adapter or disable unrelated code review.
+        packages = {}
     for row in rows:
         record = {"registered": True, "installed": None, "host_exposed": None,
                   "adapter_ready": False, "invocation": "not_attempted",
                   "verification": "identity-only", "provider": row["id"]}
         if row["kind"] == "installed-file-adapter":
-            folder = Path(skills_root) / row["folder"]
-            present = all((folder / name).is_file() for name in row["required_files"])
-            entry = folder / "SKILL.md"
-            actual = hashlib.sha256(entry.read_bytes()).hexdigest() if entry.is_file() else None
-            support_ok = all((folder / name).is_file() and hashlib.sha256((folder / name).read_bytes()).hexdigest() == expected
-                             for name, expected in row.get("support_sha256", {}).items())
-            record.update(installed=present, entry=str(entry), actual_sha256=actual,
+            if row["id"] not in packages:
+                result[row["id"]] = dict(record, verification="missing-or-invalid-package-lock")
+                continue
+            folder = Path(skills_root).resolve() / row["folder"]
+            item = packages[row["id"]]
+            expected, hashes = deps.package_hashes(item, folder)
+            actual = hashes.get("SKILL.md")
+            support_ok = all(hashes.get(name) == digest for name, digest in row.get("support_sha256", {}).items())
+            ready = (hashes == expected and actual == row["entry_sha256"] and support_ok
+                     and row["upstream_commit"] == item["commit"] and row["folder"] == item["folder"])
+            record.update(installed=all(name in hashes for name in row["required_files"]),
+                          entry=str(folder / "SKILL.md"), actual_sha256=actual,
                           identity_matches=actual == row["entry_sha256"],
                           support_identity_matches=support_ok,
-                          adapter_ready=present and support_ok and actual == row["entry_sha256"])
+                          package_sha256=deps.identity(item) if ready else None,
+                          adapter_ready=ready)
         elif row["kind"] == "bundled-method-adapter":
             record.update(adapter_ready=True, adapter=str(root / row["adapter"]),
                           native_skill_installed=False)
@@ -117,7 +140,7 @@ def plan(request, rows, observations):
     capability = request.get("capability")
     if capability not in CAPABILITIES:
         raise ValueError("unknown_capability")
-    completed = reusable_receipts(request)
+    completed = reusable_receipts(request, rows, observations)
     if request.get("delivery_mode") not in {"team_pm", "vibe_coding"}:
         raise ValueError("delivery_mode_required")
     if request.get("entry") not in {"/review", "/idea", "/prd", "/acceptance", "/prompt"}:
