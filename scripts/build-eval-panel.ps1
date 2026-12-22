@@ -335,7 +335,12 @@ if (-not $hasDynamicInput) {
         foreach ($contract in $routeContracts) {
             foreach ($entry in @(Get-ContractEvalEntries -Contract $contract -ReasonPrefix 'affected-route-full-regression:')) { $fullCandidates.Add($entry) }
         }
-        foreach ($group in @($lifecycle.scenario_groups | Where-Object { [string]$_.status -eq 'active' -and [string]$_.route -in $affectedRoutes })) {
+        # Memory is a cross-entry scenario group, not a sixth user-facing route.
+        $scenarioRoutes = @($affectedRoutes)
+        if (@($routeOrder | Where-Object { $_ -notin $affectedRoutes }).Count -eq 0) {
+            $scenarioRoutes += 'memory'
+        }
+        foreach ($group in @($lifecycle.scenario_groups | Where-Object { [string]$_.status -eq 'active' -and [string]$_.route -in $scenarioRoutes })) {
             foreach ($suite in @('stable', 'challenge')) {
                 foreach ($id in @($group.("${suite}_evals"))) {
                     $fullCandidates.Add((New-SelectionEntry -Suite $suite -Id $id -Category 'scenario' -Route ([string]$group.route) -ContractId '' -ScenarioGroupId ([string]$group.group_id) -Reason "affected-route-scenario:$($group.group_id)"))

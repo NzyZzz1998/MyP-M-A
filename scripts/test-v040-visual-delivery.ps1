@@ -238,7 +238,7 @@ $releasePanel = Read-Utf8 'evals/release-panel.json' | ConvertFrom-Json
 $template = Read-Utf8 'templates/visual-manifest-template.json' | ConvertFrom-Json
 
 $currentVersion = [regex]::Match($skill, 'version:\s*"([^"]+)"').Groups[1].Value
-Assert-True ($currentVersion -in @('0.40.0', '0.41.0', '0.42.0', '0.43.0', '0.44.0')) 'v0.40 historical self-test supports versions 0.40.0 through 0.44.0'
+Assert-True ($currentVersion -in @('0.40.0', '0.41.0', '0.42.0', '0.43.0', '0.44.0', '0.45.0')) 'v0.40 historical self-test supports versions 0.40.0 through 0.45.0'
 foreach ($contract in @('visual-delivery-route', 'visual-fact-map', 'visual-formal-package', 'visual-redraw-fidelity')) {
     Assert-True $visual.Contains("contract:$contract") "Visual reference is missing contract: $contract"
 }

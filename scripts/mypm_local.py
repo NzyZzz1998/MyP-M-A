@@ -432,6 +432,37 @@ def coverage_bucket(counts):
     return "delivery_only" if counts["deliveries"] else "neither"
 
 
+class VersionSpan:
+    """Track identity changes, including A -> B -> A and incomplete legacy data."""
+
+    def __init__(self):
+        self.first = self.last = None
+        self.versions = set()
+        self.runtimes = set()
+
+    def observe(self, at, row):
+        version = row.get("skill_version") or None
+        self.versions.add(version)
+        self.runtimes.add(row.get("runtime_sha256") or None)
+        if self.first is None or at < self.first[0]:
+            self.first = (at, version)
+        if self.last is None or at > self.last[0]:
+            self.last = (at, version)
+
+    @staticmethod
+    def classify(values):
+        if len(values - {None}) > 1:
+            return "multiple"
+        return "unknown" if None in values else "single"
+
+    def export(self, versions, runtimes):
+        version = self.classify(self.versions)
+        runtime = self.classify(self.runtimes)
+        versions[version] += 1
+        runtimes[runtime] += 1
+        return {"first": self.first[1], "last": self.last[1], "version": version, "runtime": runtime}
+
+
 def summarize_tasks(rows, project_id, storage="present", summary_only=False):
     """Stream a project's rows in insertion order without retaining full event payloads."""
     tasks = {}
@@ -459,9 +490,10 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
             tasks[key] = {"task_id": key, "attempts": 0, "routes": 0, "deliveries": 0, "entries": [],
                           "corrections": 0, "correction_kinds": {}, "reworks": 0,
                           "first_outcome": None, "last_outcome": None, "last_delivery": (),
-                          "last_followup": (),
+                          "last_followup": (), "last_dimensions": None, "version_span": VersionSpan(),
                           "history": [], "attempt_summary": {}}
         task = tasks[key]
+        task["version_span"].observe(at, row)
         entry = row.get("entry")
         if entry and entry not in task["entries"]:
             task["entries"].append(entry)
@@ -471,6 +503,8 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
             counts["attempts"] += 1
             task["attempts"] += 1
             per_attempt[attempt] = dict.fromkeys(ATTEMPT_FIELDS, 0)
+            per_attempt[attempt]["version_span"] = VersionSpan()
+        per_attempt[attempt]["version_span"].observe(at, row)
         if kind == "delivery_completed":
             counts["deliveries"] += 1
             task["deliveries"] += 1
@@ -480,6 +514,7 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
             if at > task["last_delivery"]:
                 task["last_delivery"] = at
                 task["last_outcome"] = row["outcome"]
+                task["last_dimensions"] = {field: row.get(field) for field in DELIVERY_FIELDS}
             if not summary_only:
                 task["history"].append({name: row.get(name) for name in
                                         ("recorded_at", "attempt_id", "outcome", *DELIVERY_FIELDS)})
@@ -499,6 +534,9 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
     attempt_coverage = coverage.copy()
     patterns = Counter()
     last = Counter()
+    task_versions, attempt_versions = Counter(), Counter()
+    task_runtimes, attempt_runtimes = Counter(), Counter()
+    last_dimensions = {field: Counter() for field in DELIVERY_FIELDS}
     summary = Counter(dict.fromkeys((*TASK_COUNTERS.values(), "pending_followup", "unlabeled"), 0))
     for task in tasks.values():
         task["pending_followup"] = task.pop("last_followup") > task.pop("last_delivery")
@@ -506,12 +544,18 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
             task["history"].sort(key=lambda item: item["recorded_at"])
             task["first_outcome"] = task["history"][0]["outcome"]
         last[task["last_outcome"] or "no_delivery"] += 1
+        latest = task["last_dimensions"]
+        for field, totals in last_dimensions.items():
+            value = "no_delivery" if latest is None else (latest[field] or "unrecorded")
+            totals[value] += 1
+        task["version_span"] = task["version_span"].export(task_versions, task_runtimes)
         for counter in TASK_COUNTERS.values():
             summary[counter] += task[counter]
         summary["pending_followup"] += task["pending_followup"]
         summary["unlabeled"] += not task["entries"]
         coverage[coverage_bucket(task)] += 1
         for counters in task["attempt_summary"].values():
+            counters["version_span"] = counters["version_span"].export(attempt_versions, attempt_runtimes)
             attempt_coverage[coverage_bucket(counters)] += 1
             patterns[tuple(counters[field] for field in ATTEMPT_FIELDS)] += 1
     return {"status": "ok" if tasks else "no_observations", "storage": storage, **counts,
@@ -520,9 +564,20 @@ def summarize_tasks(rows, project_id, storage="present", summary_only=False):
             "attempt_patterns": [{**dict(zip(ATTEMPT_FIELDS, pattern)), "attempts": n}
                                  for pattern, n in sorted(patterns.items())],
             "last_outcomes": dict(last), "summary": dict(summary),
+            "task_versions": dict(task_versions), "attempt_versions": dict(attempt_versions),
+            "task_runtimes": dict(task_runtimes), "attempt_runtimes": dict(attempt_runtimes),
+            "last_delivery_dimensions": {field: dict(totals) for field, totals in last_dimensions.items()},
             "delivery_dimensions": {field: dict(totals) for field, totals in dimensions.items()},
             **({} if summary_only else {"tasks": list(tasks.values())}),
             "limits": ["Last delivery is an observation, not closure or an independent skill grade."]}
+
+
+def hook_status(cfg):
+    state = "not_checked"
+    if active(cfg, "memory") or active(cfg, "diagnostics"):
+        path = Path(cfg["project_root"]) / ".codex" / "hooks.json"
+        state = "present" if path.is_file() else "absent"
+    return {"project_file": state, "host_trust": "unknown", "session_restore": "unknown"}
 
 
 def hook(cfg, payload):
@@ -580,7 +635,7 @@ def main():
         cfg = load_config(args.project_root, args.memory_mode)
         if args.action == "status":
             result = {"memory_mode": cfg["memory"]["mode"], "diagnostics_mode": cfg["diagnostics"]["mode"],
-                      "configured": "project_id" in cfg, "model_api_calls": 0}
+                      "configured": "project_id" in cfg, "model_api_calls": 0, "hook": hook_status(cfg)}
         elif args.action == "recall":
             result = recall(cfg, args.session)
         elif args.action in ("report", "task-report"):

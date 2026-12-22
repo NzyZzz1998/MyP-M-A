@@ -4,7 +4,7 @@ description: "Use when：产品评审、机会/需求/PRD、原型、战略/GTM�
 metadata:
   display_name: MyP-M-A
   full_name: My Product Manager Assistant
-  version: "0.44.0"
+  version: "0.45.0"
   language: zh-CN
 ---
 
@@ -45,7 +45,7 @@ metadata:
 <!-- contract:entry-isolation; entry-leading-slash; idea-no-fabricated-threshold -->
 入口合同隔离。先读目标 reference，再执行对象、事实、证据、授权、停止和回写合同；多通路只选最接近当前决策的一条，结果会变化才追问。
 
-允许本地操作时查项目根 `.mypm.local.json`；存在则按 `references/local-memory-diagnostics.md` 执行入口/收尾；缺省关闭。
+允许时查项目根 `.mypm.local.json`；按 `references/local-memory-diagnostics.md` 处理入口、纠正、返工和交付；默认关闭。
 
 ## 渐进加载
 <!-- contract:context-minimal-loading -->

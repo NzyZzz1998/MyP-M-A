@@ -55,7 +55,9 @@
 
 ## 安装与上手
 
-**v0.44.0 Stable** · [下载 main 分支 ZIP](https://github.com/NzyZzz1998/MyP-M-A/archive/refs/heads/main.zip) · [版本变化](CHANGELOG.md)
+**稳定版 v0.44.0** · [下载稳定版 ZIP](https://github.com/NzyZzz1998/MyP-M-A/archive/refs/tags/v0.44.0.zip) · [版本变化](CHANGELOG.md)
+
+当前工作树为 [v0.45.0 候选版](notes/v0.45-product-engineering.md)，尚未发布。下方稳定版验证记录不代表候选版成绩。
 
 在能加载 `SKILL.md` 和配套文件的应用中使用。写需求、做评审不需要额外插件、数据库或常驻服务。
 
@@ -137,6 +139,8 @@ mypm /acceptance
 
 ## 本版验证
 
+本地候选 v0.45 把“内容交付”和“实际验证”分开看。例如，验收报告已经交齐，报告里的功能可能还没测；一个订单被复制后要按今天的资格校验，历史订单却应继续显示当时的名称。见[候选验证与限制](notes/v0.45-product-engineering.md)。以下分数仅描述已发布版本。
+
 v0.44 重点改进了三件事：**评审说得清查了什么，PRD 写得清改了什么，交接说得清允许做什么。**
 
 | 检查项 | 如何检验 | 两组各自的结果 |
@@ -161,6 +165,15 @@ v0.44 重点改进了三件事：**评审说得清查了什么，PRD 写得清�
 ## 可选能力
 
 按任务选用，缺少工具时说明哪些步骤没有做。常规需求评审不启动代码扫描，也不要求安装下面的扩展。
+
+**v0.45 候选试点**：[存量与变更解读](references/business-evidence-adapters.md)仅在明确选择且本机入口通过校验时采用只读方法。没有扩展也可以直接提问。
+
+| 想看什么 | 可以这样问 |
+| --- | --- |
+| 存量业务 | **mypm /review** 用 panova 核对取消订单的现有路径。哪些角色能操作，哪里只是隐藏了按钮？ |
+| 实际变动 | **mypm /acceptance** 用 oil-diff 解读已冻结的改动。把代码改了什么和已经实测的结果分开列。 |
+
+这两项不会自动安装、启动服务或执行上游脚本。变更说明不代替代码审查和实际验收。
 
 <details>
 <summary>需求调研、原型与图表</summary>
@@ -199,7 +212,7 @@ mypm /review
 两者**默认关闭，按项目分别授权**。不启用记忆也可以用 **/prompt** 交接。
 
 - **记忆服务于项目**：用 Basic Memory 保存稳定决定、范围和下一步。恢复的摘要会进入当前会话，可能增加用量。
-- **日志服务于改进 Skill**：用本地 SQLite 记录入口、纠正、返工和交付。v0.44 可按任务查看多次尝试，区分改错、需求变更和新增证据。例如，验收报告可以已交付，报告里的功能仍然未通过。
+- **日志服务于改进 Skill**：用本地 SQLite 记录入口、纠正、返工和交付。按任务查看多次尝试，区分改错、需求变更和新增证据。候选版还可按任务只看末次结果，识别跨版本任务，避免把同一份文档的六轮修改算成六个成功案例。
 
 日志不保存对话全文，不自动上传。关闭后保留历史记录。配置放在目标项目根目录的 `.mypm.local.json`，不要提交私有配置或数据库。处理公司材料前请确认所在应用的数据发送范围。
 
@@ -227,5 +240,5 @@ Git 安装默认跟随 [main](https://github.com/NzyZzz1998/MyP-M-A/tree/main)�
 
 本仓库尚未指定统一的项目许可证。如需再分发或商用，请先联系维护者。第三方工具的来源与许可见[扩展清单](capabilities/provider-registry.json)和[能力清单](capabilities/registry.json)。
 
-<!-- project-status: version=0.44.0; state=remote-synced -->
+<!-- project-status: version=0.45.0; state=candidate -->
 <!-- v0.44 final runtime: 稳定集未全量重跑 / 883；挑战集未全量重跑 / 376。见 notes/evaluation-history.md。 -->

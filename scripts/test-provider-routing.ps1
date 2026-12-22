@@ -3,10 +3,15 @@ $root = Split-Path -Parent $PSScriptRoot
 function Assert-ProviderRegistry($Data) {
     if ($Data.schema_version -ne 1 -or $Data.default_agent_budget -ne 0) { throw 'Invalid provider defaults' }
     $ids = @($Data.providers.id)
-    if ($ids.Count -ne 4 -or @($ids | Sort-Object -Unique).Count -ne 4) { throw 'Provider identity drift' }
+    $expected = @('matt-domain-modeling-pilot','matt-to-questionnaire-pilot','matt-code-review-adapter','ocr-delegate','panova','oil-diff')
+    if (Compare-Object $expected $ids -CaseSensitive) { throw 'Provider identity drift' }
     foreach ($p in $Data.providers) {
         if (@($p.effects_default).Count -ne 0) { throw 'Implicit side effect' }
         if ($p.id -like 'matt-*' -and $p.explicit_selection -ne $true) { throw 'Matt selection boundary drift' }
+        if ($p.id -in @('panova','oil-diff') -and ($p.kind -ne 'pinned-method' -or
+            $p.explicit_selection -ne $true -or !$p.entry_sha256 -or $p.capability -eq 'code_review')) {
+            throw 'Read-only method boundary drift'
+        }
         if ($p.upstream_commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Unpinned provider' }
         if ($p.entry_sha256 -and $p.entry_sha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid source hash' }
         if ($p.adapter -notmatch '^references/[a-z-]+\.md$' -or -not (Test-Path -LiteralPath (Join-Path $root $p.adapter))) { throw 'Missing adapter' }
@@ -14,13 +19,15 @@ function Assert-ProviderRegistry($Data) {
 }
 $raw = Get-Content -LiteralPath (Join-Path $root 'capabilities/provider-registry.json') -Raw -Encoding UTF8
 Assert-ProviderRegistry ($raw | ConvertFrom-Json)
-foreach ($mutation in @('budget', 'implicit', 'effects', 'identity')) {
+foreach ($mutation in @('budget', 'implicit', 'effects', 'identity', 'method', 'third-review')) {
     $changed = $raw | ConvertFrom-Json
     switch ($mutation) {
         'budget' { $changed.default_agent_budget = 2 }
         'implicit' { $changed.providers[0].explicit_selection = $false }
         'effects' { $changed.providers[0].effects_default = @('push') }
         'identity' { $changed.providers[0].upstream_commit = 'latest' }
+        'method' { ($changed.providers | Where-Object id -EQ 'panova').explicit_selection = $false }
+        'third-review' { ($changed.providers | Where-Object id -EQ 'oil-diff').capability = 'code_review' }
     }
     $rejected = $false
     try { Assert-ProviderRegistry $changed } catch { $rejected = $true }
@@ -43,4 +50,4 @@ if (@($panel.cases).Count -ne 14 -or @($panel.cases.id | Sort-Object -Unique).Co
 foreach ($case in $panel.cases) {
     if ([string]::IsNullOrWhiteSpace($case.prompt) -or @($case.expected).Count -ne 3) { throw 'Invalid routing case' }
 }
-Write-Host 'Provider routing structural guards passed: 4 providers, 4 negative mutations, 14 scenario definitions; no model execution.'
+Write-Host 'Provider routing structural guards passed: 6 providers, 6 negative mutations, 14 legacy scenario definitions; no model execution.'

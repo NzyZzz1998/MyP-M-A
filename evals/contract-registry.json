@@ -448,6 +448,7 @@
     {
       "contract_id": "capability-minimal-route",
       "source_file": "references/capability-routing.md",
+      "related_source_files": ["references/external-provider-routing.md", "references/business-evidence-adapters.md"],
       "routes": ["/review", "/idea", "/prd", "/acceptance"],
       "risk": "high",
       "stable_evals": [22],
@@ -789,7 +790,7 @@
     {
       "contract_id": "work-mode-handoff-authorization",
       "source_file": "references/development-handoff.md",
-      "related_source_files": ["references/workflow-control.md"],
+      "related_source_files": ["references/workflow-control.md", "templates/dev-plan-template.md"],
       "routes": ["/prd", "/prompt"],
       "risk": "critical",
       "stable_evals": [],

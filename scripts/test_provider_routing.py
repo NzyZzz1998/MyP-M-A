@@ -28,6 +28,74 @@ class ProviderTests(unittest.TestCase):
         self.assertFalse(result["execute"])
         self.assertEqual(result["delivery_mode"], "team_pm")
 
+    def test_optional_methods_require_selection_identity_and_local_read_only(self):
+        for pid, capability, entry in (("panova", "business_map", "/review"),
+                                       ("oil-diff", "change_brief", "/acceptance")):
+            with self.subTest(pid=pid):
+                request = dict(capability=capability, selected_provider=pid, entry=entry)
+                self.assertEqual(self.decide(**request, explicit_selection=False)["state"], "suggested")
+                self.assertEqual(self.decide(**request)["state"], "blocked")
+                request["evidence_context"] = self.context()
+                self.assertEqual(self.decide(**request)["state"], "ready")
+                self.assertEqual(self.decide(**request, agent_budget=2)["agent_budget"], 0)
+                self.assertFalse(self.decide(**request)["execute"])
+                self.assertEqual(self.decide(**request, call_stack=[pid])["state"], "blocked")
+                self.assertEqual(self.decide(**dict(request, entry="/prompt"))["state"], "native")
+                self.assertEqual(self.decide(**dict(request, entry="/idea"))["state"], "blocked")
+                self.assertEqual(self.decide(**request, review_mode="dual-method")["state"], "blocked")
+                for effect in routing.EFFECTS:
+                    self.assertEqual(self.decide(**request, requested_effects=[effect],
+                                                 authorized_effects=[effect])["state"], "blocked")
+                receipt = dict(self.context(), capability=capability, provider=pid)
+                self.assertEqual(self.decide(**request, completion_receipts=[receipt])["state"], "ready")
+                self.observed[pid]["adapter_ready"] = False
+                self.assertEqual(self.decide(**request)["state"], "degraded")
+
+    def test_pinned_method_is_entry_only_not_native_install_or_automatic_dependency(self):
+        dependencies = deps.catalog()["dependencies"]
+        for pid in ("panova", "oil-diff"):
+            self.assertNotIn(pid, [item["id"] for item in dependencies])
+            row = next(r for r in self.rows if r["id"] == pid)
+            with tempfile.TemporaryDirectory() as td:
+                entry = Path(td) / pid / "SKILL.md"
+                entry.parent.mkdir()
+                def observe():
+                    return routing.probe([row], td)[pid]
+                self.assertFalse(observe()["adapter_ready"])
+                entry.write_bytes(b"wrong version")
+                self.assertFalse(observe()["adapter_ready"])
+                row["entry_sha256"] = deps.sha(b"approved")
+                entry.write_bytes(b"approved")
+                result = observe()
+                self.assertTrue(result["adapter_ready"])
+                self.assertIsNone(result["host_exposed"])
+                self.assertIsNone(result["installed"])
+                self.assertEqual(result["invocation"], "not_attempted")
+                self.observed[pid] = result
+                receipt = dict(self.context(), capability=row["capability"], provider=pid,
+                               package_sha256=result["package_sha256"])
+                args = dict(capability=row["capability"], selected_provider=pid, entry="/review",
+                            evidence_context=self.context(), completion_receipts=[receipt])
+                self.assertEqual(self.decide(**args)["package_sha256"], receipt["package_sha256"])
+                self.assertEqual(self.decide(**args)["state"], "reuse")
+                receipt["package_sha256"] = "1" * 64
+                self.assertEqual(self.decide(**args)["state"], "ready")
+                entry.write_bytes(b"after update")
+                self.assertFalse(observe()["adapter_ready"])
+
+    def test_plan_does_not_probe_unrelated_cli_or_unselected_method(self):
+        request = dict(self.request, capability="business_map", entry="/review",
+                       selected_provider="panova", evidence_context=self.context())
+        for changes in ({}, {"entry": "/prompt"}, {"explicit_selection": False}):
+            with tempfile.TemporaryDirectory() as td, patch.object(deps, "catalog",
+                    side_effect=AssertionError("unexpected dependency catalog")), patch.object(routing, "probe",
+                    wraps=routing.probe) as probe:
+                routing.preflight(dict(request, **changes), self.rows, Path(td))
+                if changes:
+                    probe.assert_not_called()
+                else:
+                    self.assertEqual([row["id"] for row in probe.call_args[0][0]], ["panova"])
+
     def test_implicit_only_suggests(self):
         self.assertEqual(self.decide(explicit_selection=False)["state"], "suggested")
 

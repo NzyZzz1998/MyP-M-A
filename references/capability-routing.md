@@ -21,7 +21,7 @@
 5. 外部能力的输出是证据或分析材料，不自动成为产品结论。MyP-M-A 仍负责证据分级、范围判断、门禁和下一步。
 6. 能力不可用、输入不足或成本明显高于收益时，使用本地 reference 完成可支持部分，并把其余结论标为“待验证”。
 
-选择 domain-modeling / to-questionnaire 试点、代码审查提供者或同类能力发生重叠时，按需读取 `references/external-provider-routing.md`：明确展示名与内部 ID、注册/安装/宿主暴露/适配就绪/调用/验证六类身份、显式选择和嵌套权限；普通任务不加载整套清单。
+选择 domain-modeling / to-questionnaire 试点、panova 存量梳理、oil-diff 变更解读、代码审查提供者或同类能力发生重叠时，按需读取 `references/external-provider-routing.md`：明确展示名与内部 ID、注册/安装/宿主暴露/适配就绪/调用/验证六类身份、显式选择和嵌套权限；普通任务不加载整套清单。
 
 ## 路由表
 

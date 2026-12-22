@@ -12,7 +12,8 @@
     {"key":"document","path":"evals/v042-document-maintenance-evals.json","shape":"evals","tier":"supplement","default_kind":"decision","overrides":{"1":"file_task","3":"file_task","4":"file_task"}},
     {"key":"thread","path":"evals/v042-full-thread-maintenance-evals.json","shape":"evals","tier":"supplement","default_kind":"decision","overrides":{"1":"file_task","3":"file_task","4":"multi_turn","5":"file_task","6":"file_task","7":"file_task","9":"file_task","10":"file_task"}},
     {"key":"memory","path":"evals/local-memory-consent-cases.json","shape":"cases","tier":"supplement","default_kind":"policy_probe","overrides":{}},
-    {"key":"routing","path":"evals/provider-routing-cases.json","shape":"cases","tier":"supplement","default_kind":"policy_probe","overrides":{"RT-03":"integration","RT-04":"integration","RT-08":"integration","RT-09":"integration","RT-10":"integration","RT-12":"integration","RT-13":"integration"}}
+    {"key":"routing","path":"evals/provider-routing-cases.json","shape":"cases","tier":"supplement","default_kind":"policy_probe","overrides":{"RT-03":"integration","RT-04":"integration","RT-08":"integration","RT-09":"integration","RT-10":"integration","RT-12":"integration","RT-13":"integration"}},
+    {"key":"quality","path":"evals/v045-quality-cases.json","shape":"cases","tier":"supplement","default_kind":"decision","overrides":{"Q01":"policy_probe","Q02":"policy_probe","Q03":"multi_turn","Q08":"policy_probe","Q09":"integration","Q10":"integration"}}
   ],
   "excluded_sources": [
     {"path":"evals/external-benchmark.json","reason":"External product benchmark, not requested in this three-version internal regression."},
@@ -34,7 +35,9 @@
     "routing:RT-09":"scripts/test_review_snapshot.py",
     "routing:RT-10":"notes/ocr-live-verification-20261018.md",
     "routing:RT-12":"scripts/test_review_snapshot.py",
-    "routing:RT-13":"scripts/test_review_snapshot.py"
+    "routing:RT-13":"scripts/test_review_snapshot.py",
+    "quality:Q09":"scripts/test_provider_routing.py",
+    "quality:Q10":"scripts/test_review_snapshot.py"
   },
   "comparison_policy": {
     "scope":"versions, models and reasoning_effort below describe the archived three-version run only; freeze new panels independently",

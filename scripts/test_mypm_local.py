@@ -407,6 +407,77 @@ class LocalTests(unittest.TestCase):
                    "outcome": result, "task_id": task, "attempt_id": attempt, **extra}
         return local.event(self.cfg, payload)
 
+    def test_task_dimensions_count_only_last_observation_and_keep_missing_separate(self):
+        for i in range(6):
+            self.record(i, "delivery_completed", "passed", attempt=str(i),
+                        delivery_status="delivered", subject_kind="document", subject_verdict="passed")
+        self.record(6, "delivery_completed", "passed", task="b", subject_kind="feature",
+                    subject_verdict="not_tested", delivery_status="delivered")
+        self.record(7, "delivery_completed", "passed", task="c")
+        self.record(8, "route_selected", task="d")
+        self.record(9, "user_correction", task="a", correction_kind="scope_change")
+        report = local.task_report(self.cfg, True)
+        self.assertEqual(report["delivery_dimensions"]["subject_verdict"]["passed"], 6)
+        last = report["last_delivery_dimensions"]
+        self.assertEqual(last["subject_verdict"],
+                         {"passed": 1, "not_tested": 1, "unrecorded": 1, "no_delivery": 1})
+        for totals in last.values():
+            self.assertEqual(sum(totals.values()), 4)
+        self.assertEqual(report["summary"]["pending_followup"], 2)
+        self.assertEqual(report["summary"]["reworks"], 0)
+
+    def test_runtime_span_orders_events_and_keeps_missing_identity_unknown(self):
+        for i in range(3):
+            self.record(i, "delivery_completed", attempt="a", subject_kind="feature",
+                        subject_verdict=["passed", "partial", "pending"][i])
+        self.record(3, "route_selected", task="b")
+        self.record(4, "route_selected", task="c")
+        self.record(5, "rework", task="c")
+        with local.database(self.cfg) as db:
+            rows = [json.loads(body) for body, in db.execute("SELECT body FROM events ORDER BY rowid")]
+        for i, row in enumerate(rows):
+            row["recorded_at"] = f"2026-01-01T00:00:0{[2, 1, 2, 0, 0, 1][i]}+00:00"
+            row["skill_version"] = "0.44.0" if i == 1 else "0.45.0"
+        rows[3].pop("skill_version")
+        rows[5]["runtime_sha256"] = "a" * 64
+        result = local.summarize_tasks(rows, "demo")
+        a, b, c = result["tasks"]
+        self.assertEqual(a["last_dimensions"]["subject_verdict"], "pending")
+        self.assertEqual((a["version_span"]["first"], a["version_span"]["last"]), ("0.44.0", "0.45.0"))
+        self.assertEqual(result["task_versions"], {"multiple": 1, "unknown": 1, "single": 1})
+        self.assertEqual(result["attempt_versions"], result["task_versions"])
+        self.assertIsNone(b["version_span"]["first"])
+        self.assertEqual(c["version_span"]["runtime"], "multiple")
+        self.assertEqual(result["attempt_runtimes"]["multiple"], 1)
+        self.assertEqual(local.summarize_tasks(rows, "demo", summary_only=True),
+                         {k: v for k, v in result.items() if k != "tasks"})
+
+    def test_multiple_versions_even_when_task_returns_to_first_version(self):
+        self.record(1, "route_selected")
+        self.record(2, "user_correction", attempt="y", correction_kind="new_evidence")
+        self.record(3, "rework", attempt="z")
+        self.record(4, "delivery_completed", attempt="z", subject_kind="feature", subject_verdict="pending")
+        with local.database(self.cfg) as db:
+            rows = [json.loads(body) for body, in db.execute("SELECT body FROM events ORDER BY rowid")]
+        for row, version in zip(rows, ("0.44.0", "0.45.0", "0.44.0", "0.44.0")):
+            row["skill_version"] = version
+        rows[3].pop("runtime_sha256")
+        result = local.summarize_tasks(rows, "demo", summary_only=True)
+        self.assertEqual(result["task_versions"], {"multiple": 1})
+        self.assertEqual(result["attempt_versions"], {"single": 3})
+        self.assertEqual(result["attempt_runtimes"], {"single": 2, "unknown": 1})
+
+    def test_hook_discovery_reports_file_only_without_trust_inference(self):
+        self.config()
+        path = self.root / ".codex" / "hooks.json"
+        path.parent.mkdir()
+        self.assertEqual(local.hook_status(self.cfg)["project_file"], "absent")
+        path.write_text('{"hooks": {}}', encoding="utf-8")
+        self.assertEqual(local.hook_status(self.cfg), {"project_file": "present", "host_trust": "unknown",
+                                                       "session_restore": "unknown"})
+        self.assertEqual(local.hook_status({})["project_file"], "not_checked")
+        self.assertFalse(self.data.exists())
+
     def test_task_view_keeps_attempts_and_history_separate(self):
         self.record(1, "route_selected", "passed", entry="/prd")
         self.record(2, "delivery_completed", "failed")

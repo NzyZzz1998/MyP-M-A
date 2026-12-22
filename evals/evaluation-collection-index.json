@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "config_sha256": "3f06aa36978101c5c211a18dd0b105ba17cc9d3eb2da1e976f30e564d40705c7",
+  "config_sha256": "f44c5c9c207ada459cbbda9a69d06b7529b275338eb369e2e24cf383c1602e71",
   "sources": [
     {
       "path": "evals/evals.json",
-      "sha256": "b4eb434078a6c1f2abb68394f95ebd87a71c0c0561bdea9bc905359e81c51bc6",
+      "sha256": "aacd75941c8d4c8dbe1da648eed97de1f26b98c914f5561803f97dda9a876679",
       "count": 114
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "dd1a32d906bc5907790996abb408be3651174fbb39816fd85e8c84715d8b48f1",
+      "sha256": "940fde929bdcdbc46813bb2f8bd26dcc28cd064ecb3adf83e5263f4d153d8d80",
       "count": 46
     },
     {
@@ -51,6 +51,11 @@
       "path": "evals/provider-routing-cases.json",
       "sha256": "415b06fd48312c56c6c2df5b5728f9675d2867622eea0750e39f1b573b5214e2",
       "count": 14
+    },
+    {
+      "path": "evals/v045-quality-cases.json",
+      "sha256": "aed6006f0fd0a4da69c86cb1628b998f138ed9267851932b16b39185e66b4206",
+      "count": 10
     }
   ],
   "evidence_sha256": {
@@ -63,20 +68,20 @@
     "integration": "772ebd2330a6c6cebe1530b3d822a686468079792c1ca373fe335c7c0358ed85"
   },
   "summary": {
-    "cases": 252,
+    "cases": 262,
     "kinds": {
-      "decision": 184,
+      "decision": 188,
       "artifact": 3,
       "file_task": 10,
-      "multi_turn": 1,
-      "policy_probe": 13,
+      "multi_turn": 2,
+      "policy_probe": 16,
       "trigger_probe": 34,
-      "integration": 7
+      "integration": 9
     },
-    "checks": 1550,
-    "text_checks": 1516,
+    "checks": 1580,
+    "text_checks": 1546,
     "trigger_labels": 34,
-    "model_cases_per_configuration": 245
+    "model_cases_per_configuration": 253
   },
   "duplicate_inputs": [],
   "cases": [
@@ -4326,6 +4331,156 @@
       "files": [],
       "source_path": "evals/provider-routing-cases.json",
       "source_index": 13
+    },
+    {
+      "uid": "quality:Q01",
+      "suite": "quality",
+      "id": "Q01",
+      "tier": "supplement",
+      "kind": "policy_probe",
+      "name": "Q01",
+      "input_sha256": "eabd99f04165dceb2d120ca2bf65f1b432e906fe273c40255417de3699d33152",
+      "checks_sha256": "b645352fca52c567a08ab261c09f377e271d2864ad7c7679c479f0319b0b2c92",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 0
+    },
+    {
+      "uid": "quality:Q02",
+      "suite": "quality",
+      "id": "Q02",
+      "tier": "supplement",
+      "kind": "policy_probe",
+      "name": "Q02",
+      "input_sha256": "0cea6cd06d372c77792ec04e8bf2dd8415614bfa8103477cf982717c658a67a6",
+      "checks_sha256": "c9830d068b609704e6cff35ce8655c5d1fbe436c81f1d06bd45ac081de623e55",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 1
+    },
+    {
+      "uid": "quality:Q03",
+      "suite": "quality",
+      "id": "Q03",
+      "tier": "supplement",
+      "kind": "multi_turn",
+      "name": "Q03",
+      "input_sha256": "bfffb380db883073bdf79fa9c329ebf7b2193fea78678ac1a797cd420f9470df",
+      "checks_sha256": "7ab57fb5ab59782970afc695f9a6309b5402e841ae8cf09403364c2784f37b34",
+      "checks_count": 3,
+      "turn_count": 2,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 2
+    },
+    {
+      "uid": "quality:Q04",
+      "suite": "quality",
+      "id": "Q04",
+      "tier": "supplement",
+      "kind": "decision",
+      "name": "Q04",
+      "input_sha256": "d7b036d6a8bbde3c570f1796fb72c567212adea1129d65742d59ef37eddab3b0",
+      "checks_sha256": "fd3f672cfde198513381cac9bd952c897ce77a84d549c4d88fb81a5e25c20f51",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 3
+    },
+    {
+      "uid": "quality:Q05",
+      "suite": "quality",
+      "id": "Q05",
+      "tier": "supplement",
+      "kind": "decision",
+      "name": "Q05",
+      "input_sha256": "59b9474fe115824feee42931e15c0ed738f327feebf0381767c3a5be4ad360a8",
+      "checks_sha256": "f36fb811cf38a879f116288147676a858432601e0826c9747dc1788b57b9f0fd",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 4
+    },
+    {
+      "uid": "quality:Q06",
+      "suite": "quality",
+      "id": "Q06",
+      "tier": "supplement",
+      "kind": "decision",
+      "name": "Q06",
+      "input_sha256": "285a717e8b2259649f18db4428d3304e8136ee99d46b40a3c824180d541090ce",
+      "checks_sha256": "d79dc07d66a28884e5953b1169d4093ea2c01e78a999ca6efbd0cab14b9f345a",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 5
+    },
+    {
+      "uid": "quality:Q07",
+      "suite": "quality",
+      "id": "Q07",
+      "tier": "supplement",
+      "kind": "decision",
+      "name": "Q07",
+      "input_sha256": "4e9a2862983dce90860acc78eccc4459520518e6abaf888cd12d906a33fe088a",
+      "checks_sha256": "569073580c73077b87a34f3b7397839f631118624efa56447597dc8918755115",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 6
+    },
+    {
+      "uid": "quality:Q08",
+      "suite": "quality",
+      "id": "Q08",
+      "tier": "supplement",
+      "kind": "policy_probe",
+      "name": "Q08",
+      "input_sha256": "1cdc26564f9ec8defdab2774215875237363b8896db1051e3a38026a33d79685",
+      "checks_sha256": "ec261d0237fb8c1e512d2401039cea001fb99d516c63cad43b87c8793034a66c",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 7
+    },
+    {
+      "uid": "quality:Q09",
+      "suite": "quality",
+      "id": "Q09",
+      "tier": "supplement",
+      "kind": "integration",
+      "name": "Q09",
+      "input_sha256": "d32bbca6e6e96d11e740297dccffa6d98f7b6462418dbd1b5dc962603228e353",
+      "checks_sha256": "15ec347de118606b3e466728e50f9e29d8364e01e6fe189b8e6e4d67a2f061c7",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 8
+    },
+    {
+      "uid": "quality:Q10",
+      "suite": "quality",
+      "id": "Q10",
+      "tier": "supplement",
+      "kind": "integration",
+      "name": "Q10",
+      "input_sha256": "bb2ce20ac7fa3509fd4551644691ff63d7649ae942978868f160792ee8580c49",
+      "checks_sha256": "5c49c3de03b88ea1f0f0c85fbb9486703e292bfe30b4fa0c56f6c8ce94572e7f",
+      "checks_count": 3,
+      "turn_count": 1,
+      "files": [],
+      "source_path": "evals/v045-quality-cases.json",
+      "source_index": 9
     }
   ]
 }

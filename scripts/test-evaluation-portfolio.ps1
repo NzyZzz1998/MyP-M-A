@@ -234,6 +234,18 @@ try {
     Assert-True ($expanded.mode -eq 'affected-route-full-regression') 'Overflow must explicitly escalate'
     $expandedKeys = @($expanded.selection | ForEach-Object { "$($_.suite):$($_.id)" })
     $scenarios = Read-FixtureJson (Join-Path $routeFixture 'evals\eval-lifecycle.json')
+    $memoryGroup = @($scenarios.scenario_groups | Where-Object route -eq 'memory')[0]
+    foreach ($suite in @('stable', 'challenge')) {
+        foreach ($id in $memoryGroup.("${suite}_evals")) {
+            Assert-True ("${suite}:$id" -in $expandedKeys) "Shared expansion omitted memory scenario: ${suite}:$id"
+        }
+    }
+    & $panelBuilder -RootPath $routeFixture -ChangedFiles @('references/business-evidence-adapters.md', 'references/external-provider-routing.md', 'templates/dev-plan-template.md') -MaxCases 1 -SnapshotPath 'related.json' -OutputPath 'related-output.json' | Out-Host
+    $related = Read-FixtureJson (Join-Path $routeFixture 'related.json')
+    Assert-True ('capability-minimal-route' -in $related.affected_contracts -and 'work-mode-handoff-authorization' -in $related.affected_contracts) 'Adapters and handoff template must select their contracts'
+    & $panelBuilder -RootPath $routeFixture -AffectedContracts 'idea-core-output' -MaxCases 1 -SnapshotPath 'idea.json' -OutputPath 'idea-output.json' | Out-Host
+    $ideaOnly = Read-FixtureJson (Join-Path $routeFixture 'idea.json')
+    Assert-True (@($ideaOnly.selection | Where-Object scenario_group_id -eq $memoryGroup.group_id).Count -eq 0) 'An isolated route must not pull in cross-route memory scenarios'
     $scenarioCount = 0
     foreach ($group in @($scenarios.scenario_groups | Where-Object { $_.status -eq 'active' -and $_.route -in $expanded.affected_routes })) {
         foreach ($suite in @('stable', 'challenge')) {

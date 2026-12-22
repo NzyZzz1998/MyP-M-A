@@ -75,6 +75,38 @@
       "fallback": "mypm-native",
       "effects_default": [],
       "verification": "version-help-and-delegate-call-required"
+    },
+    {
+      "id": "panova",
+      "capability": "business_map",
+      "kind": "pinned-method",
+      "explicit_selection": true,
+      "entries": ["/review"],
+      "folder": "panova",
+      "adapter": "references/business-evidence-adapters.md",
+      "upstream_repo": "oil-oil/panova",
+      "upstream_commit": "07506ac2d48e4ea7634a987e12bd66a8ab81cb2e",
+      "entry_sha256": "6951a480dc0f5f1736e5f1b5484e84c4b2d01d8ee84e829b45fcb409506a4b46",
+      "license": "unconfirmed-no-redistribution",
+      "fallback": "mypm-native",
+      "effects_default": [],
+      "verification": "local-entry-only"
+    },
+    {
+      "id": "oil-diff",
+      "capability": "change_brief",
+      "kind": "pinned-method",
+      "explicit_selection": true,
+      "entries": ["/review", "/acceptance"],
+      "folder": "oil-diff",
+      "adapter": "references/business-evidence-adapters.md",
+      "upstream_repo": "oil-oil/oil-diff",
+      "upstream_commit": "9137a80522ce50395ff0cd9a547a8c8869e365e3",
+      "entry_sha256": "1214b3a5ebc61f8f440e28fff8e1a37da4621feca7efb87f4642e70d61d12e0e",
+      "license": "MIT-entry-declaration-no-redistribution",
+      "fallback": "mypm-native",
+      "effects_default": [],
+      "verification": "local-entry-only"
     }
   ]
 }

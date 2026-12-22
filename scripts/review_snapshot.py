@@ -251,6 +251,20 @@ def freshness(path):
             "unchanged_units": sorted(set(previous) - set(changed))}
 
 
+def change_brief(path, repo):
+    """Project a trusted, current local snapshot into a path-free map for a PM brief."""
+    manifest = load_manifest(path)
+    if Path(repo).resolve() != Path(manifest["repository"]).resolve():
+        raise ValueError("wrong_repository")
+    current, _ = collect(repo, manifest["base"], manifest["target"], manifest["excludes"])
+    if current["snapshot_sha256"] != manifest["snapshot_sha256"]:
+        raise ValueError("stale_snapshot")
+    fields = ("id", "layer", "status", "eligibility", "skip_reason")
+    return {"object_sha256": current["snapshot_sha256"], "target": current["target"],
+            "units": [{k: unit[k] for k in fields} for unit in current["units"]],
+            "review_performed": False, "acceptance_performed": False}
+
+
 def coverage(manifest, report):
     if report.get("snapshot_sha256") != manifest["snapshot_sha256"]:
         raise ValueError("report_snapshot_mismatch")
@@ -363,9 +377,11 @@ def main():
     snap.add_argument("--target", required=True, choices=("working", "index", "head"))
     snap.add_argument("--output", required=True, type=Path)
     snap.add_argument("--exclude", action="append", default=[])
-    for name in ("verify", "coverage", "ocr-rules"):
+    for name in ("verify", "coverage", "ocr-rules", "change-brief"):
         command = commands.add_parser(name)
         command.add_argument("--manifest", required=True, type=Path)
+        if name == "change-brief":
+            command.add_argument("--repo", required=True, type=Path)
         if name == "coverage":
             command.add_argument("--report", required=True, type=Path)
         if name == "ocr-rules":
@@ -376,6 +392,8 @@ def main():
             result = freeze(args.repo, args.base, args.target, args.output, args.exclude)
         elif args.action == "verify":
             result = freshness(args.manifest)
+        elif args.action == "change-brief":
+            result = change_brief(args.manifest, args.repo)
         elif args.action == "ocr-rules":
             result = ocr_rules(args.manifest, args.executable)
         else:

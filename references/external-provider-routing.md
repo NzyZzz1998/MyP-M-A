@@ -1,6 +1,6 @@
 # 专项提供者路由合同
 
-只在选择 domain-modeling / to-questionnaire 试点、代码扫描或重叠提供者时读取。主流程与正式事实源仍由 MyP-M-A 管理，不新增入口。清单是 `capabilities/provider-registry.json`；它和能力卡 registry 分开，不代表宿主安装状态。
+只在选择专项试点、代码扫描或重叠提供者时读取。主流程与正式事实源仍由 MyP-M-A 管理，不新增入口。清单是 `capabilities/provider-registry.json`；它和能力卡 registry 分开，不代表宿主安装状态。
 
 对用户用技能名，不用作者名代替能力。展示名与内部 ID 对应为 `domain-modeling` → `matt-domain-modeling-pilot`、`to-questionnaire` → `matt-to-questionnaire-pilot`、`code-review` → `matt-code-review-adapter`、`open-code-review-delegate` → `ocr-delegate`。调用和证据仍用原 ID；许可证、来源链接与历史记录保持原样。同名工具须核对登记来源，不能仅凭名称替换。
 
@@ -45,6 +45,10 @@ Python 可用时，用 `scripts/provider_routing.py probe --skills-root <宿主�
 | domain_modeling | 明确对象、既有术语及争议；不是读一遍词汇表就触发，不用于自动创造架构 | 带来源的术语差量、冲突与 ADR 候选；缺 pilot 时按本地 review 分析，注明未使用 domain-modeling |
 | questionnaire | 收件角色、目标决策、已知事实；不重复访谈已知答案、不代发消息 | 可填写问卷及答案归属；缺 pilot 时用 discovery 输出本地草稿，不称 to-questionnaire 产物 |
 | code_review | 仓库、base、目标层、排除与最小规格；纯 PRD 不触发 | 快照、逐文件覆盖、原报告和核证；OCR 缺失保留 Git/code-review 结果但 open-code-review-delegate 待验证 |
+| business_map | `/review` 明确选择 panova，已有系统跨角色或系统边界，限定材料集 | 现状路径、例外与证据；无来源时退回原生评审 |
+| change_brief | `/review` 或 `/acceptance` 明确选择 oil-diff 解读已冻结差异 | 变化、范围和未验证项；缺快照仅做有依据的文字说明 |
+
+后两项按 `references/business-evidence-adapters.md` 使用固定版本的只读方法。ID 同技能名。不是第三种代码审查，也不随依赖补装。普通 `plan` 只探测通过授权预检的所选项；完整 `probe` 会检查所有注册项及本地 CLI 帮助。
 
 领域与问卷按 `references/matt-pilot-adapters.md`；代码按 `references/code-review-scanner.md` 与 `references/matt-code-review-adapter.md`。用户明确禁止执行项目操作的 `/prompt` 只生成交接，不启动任何适配。
 

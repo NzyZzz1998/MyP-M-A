@@ -73,6 +73,29 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual((self.repo / ".git/index").read_bytes(), index)
         self.assertTrue(snapshot.freshness(path)["fresh"])
+        brief = snapshot.change_brief(path, self.repo)
+        self.assertEqual({item["layer"] for item in brief["units"]},
+                         {"committed", "staged", "unstaged", "untracked"})
+        self.assertEqual(brief["object_sha256"], manifest["snapshot_sha256"])
+        self.assertNotIn("main.py", json.dumps(brief))
+        self.assertNotIn(str(self.repo), json.dumps(brief))
+        with self.assertRaisesRegex(ValueError, "wrong_repository"):
+            snapshot.change_brief(path, self.folder)
+        self.write("main.py", "value = 5\n")
+        with self.assertRaisesRegex(ValueError, "stale_snapshot"):
+            snapshot.change_brief(path, self.repo)
+
+    def test_brief_preserves_skip_reason_without_paths_or_file_contents(self):
+        self.write(".env", "private-value")
+        self.write("my note.md", "private-note")
+        _, path = self.freeze()
+        brief = snapshot.change_brief(path, self.repo)
+        self.assertEqual(len(brief["units"]), 2)
+        self.assertEqual(sum(bool(u["skip_reason"]) for u in brief["units"]), 1)
+        self.assertFalse(brief["review_performed"])
+        self.assertFalse(brief["acceptance_performed"])
+        for raw in ("private-value", "private-note", ".env", "my note.md"):
+            self.assertNotIn(raw, json.dumps(brief))
 
     def test_dirty_only_is_not_empty(self):
         self.write("main.py", "value = 2\n")

@@ -17,7 +17,9 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 EFFECTS = {"write_new", "write_existing", "install", "global_update", "credentials",
            "external_model", "remote_write", "commit", "push", "release", "agent_spawn"}
-CAPABILITIES = {"domain_modeling", "questionnaire", "code_review"}
+METHODS = {"panova": ("business_map", ["/review"]),
+           "oil-diff": ("change_brief", ["/review", "/acceptance"])}
+CAPABILITIES = {"domain_modeling", "questionnaire", "code_review"} | {name for name, _ in METHODS.values()}
 FIELDS = {"capability", "entry", "delivery_mode", "selected_provider", "explicit_selection",
           "code_review_requested", "review_mode", "agent_budget", "resource_authorized",
           "isolated_contexts", "requested_effects", "authorized_effects", "call_stack",
@@ -36,7 +38,7 @@ def reusable_receipts(request, rows, observations):
     if not isinstance(receipts, list):
         raise ValueError("invalid_completion_receipts")
     reusable = set()
-    pilots = {row["id"] for row in rows if row["kind"] == "installed-file-adapter"}
+    pilots = {row["id"] for row in rows if row["kind"] in {"installed-file-adapter", "pinned-method"}}
     fields = keys | {"provider", "capability"}
     for receipt in receipts:
         if (not isinstance(receipt, dict) or set(receipt) - {"package_sha256"} != fields
@@ -65,6 +67,12 @@ def registry(root=ROOT):
     for row in rows:
         if row["capability"] not in CAPABILITIES or row["effects_default"]:
             raise ValueError("invalid_provider_scope")
+        if row["id"] in METHODS or row["kind"] == "pinned-method":
+            if (row["kind"] != "pinned-method" or row.get("explicit_selection") is not True
+                    or METHODS.get(row["id"]) != (row["capability"], row["entries"])
+                    or row.get("folder") != row["id"] or not row.get("entry_sha256")
+                    or not re.fullmatch(r"[0-9a-f]{40}", row["upstream_commit"])):
+                raise ValueError("invalid_pinned_method")
         if "entry_sha256" in row and not re.fullmatch(r"[0-9a-f]{64}", row["entry_sha256"]):
             raise ValueError("invalid_provider_hash")
         if "folder" in row and not re.fullmatch(r"[a-z0-9-]+", row["folder"]):
@@ -91,10 +99,33 @@ def cli_help(executable):
         return False
 
 
+def probe_method(row, skills_root, root):
+    # Verify only the entry used as a local reading aid. Never load a renderer or an upstream script.
+    result = {"file_present": False, "verification": "entry-only-unverified"}
+    try:
+        folder = Path(skills_root).resolve() / row["folder"]
+        path = folder / "SKILL.md"
+        if folder.resolve() != folder or path.resolve() != path or not path.is_file():
+            return result
+        result["file_present"] = True
+        with path.open("rb") as handle:
+            data = handle.read(deps.MAX_BYTES + 1)
+        if len(data) > deps.MAX_BYTES or deps.sha(data) != row["entry_sha256"]:
+            return result
+        adapter = deps.sha((root / row["adapter"]).read_bytes())
+        result.update(entry=str(path), adapter_ready=True, verification="pinned-entry-only",
+                      package_sha256=deps.identity({"provider": row, "adapter": adapter}))
+    except (OSError, RuntimeError):
+        result["verification"] = "entry-unavailable"
+    return result
+
+
 def probe(rows, skills_root, root=ROOT, which=shutil.which, help_probe=cli_help):
     result = {}
     try:
-        packages = {p["id"]: p for p in deps.catalog(root)["dependencies"]}
+        packages = {}
+        if any(row["kind"] == "installed-file-adapter" for row in rows):
+            packages = {p["id"]: p for p in deps.catalog(root)["dependencies"]}
     except (OSError, ValueError, TypeError, KeyError):
         # An unreadable pilot lock cannot authorize a file adapter or disable unrelated code review.
         packages = {}
@@ -102,7 +133,9 @@ def probe(rows, skills_root, root=ROOT, which=shutil.which, help_probe=cli_help)
         record = {"registered": True, "installed": None, "host_exposed": None,
                   "adapter_ready": False, "invocation": "not_attempted",
                   "verification": "identity-only", "provider": row["id"]}
-        if row["kind"] == "installed-file-adapter":
+        if row["kind"] == "pinned-method":
+            record.update(probe_method(row, skills_root, root))
+        elif row["kind"] == "installed-file-adapter":
             if row["id"] not in packages:
                 result[row["id"]] = dict(record, verification="missing-or-invalid-package-lock")
                 continue
@@ -206,6 +239,15 @@ def plan(request, rows, observations):
         return stop("blocked", "entry_not_supported")
     if any(p["explicit_selection"] for p in selected_rows) and not request.get("explicit_selection"):
         return stop("suggested", "explicit_pilot_selection_required")
+    if any(p["kind"] == "pinned-method" for p in selected_rows):
+        result["agent_budget"] = 0
+        if requested:
+            return stop("blocked", "read_only_method")
+        if not request.get("evidence_context"):
+            return stop("blocked", "question_and_source_identity_required")
+        result["adapter"] = selected_rows[0]["adapter"]
+        result["scope"] = "read-only-method-not-native-execution"
+        result["package_sha256"] = observations.get(ids[0], {}).get("package_sha256")
     # Legacy provider names are accepted for compatibility, never as completion evidence.
     reused = sorted(pid for pid in set(ids) & completed
                     if observations.get(pid, {}).get("adapter_ready") is True)
@@ -221,6 +263,15 @@ def plan(request, rows, observations):
                 "missing_provider_use_labeled_fallback" if missing else "adapter_ready_not_executed")
 
 
+def preflight(request, rows, skills_root):
+    # Reject invalid or unselected requests before inspecting local providers or starting any CLI.
+    preliminary = plan(request, rows, {})
+    if preliminary["state"] != "degraded":
+        return preliminary
+    selected = [p for p in rows if p["id"] in preliminary["providers"]]
+    return plan(request, rows, probe(selected, skills_root))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("probe", "plan"))
@@ -228,8 +279,8 @@ def main():
     args = parser.parse_args()
     try:
         rows = registry()
-        observations = probe(rows, args.skills_root)
-        output = observations if args.action == "probe" else plan(json.load(sys.stdin), rows, observations)
+        output = (probe(rows, args.skills_root) if args.action == "probe"
+                  else preflight(json.load(sys.stdin), rows, args.skills_root))
         print(json.dumps(output, ensure_ascii=True, indent=2))
     except (ValueError, OSError, KeyError, TypeError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False))
