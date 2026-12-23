@@ -12,7 +12,7 @@ MyP-M-A 的目标不是做一个模板集合，而是做一个中文优先的个
 - 开发完成后的验收与发布收口：`/acceptance`
 - PRD 后的开发承接：`dev_plan_vx.x.md`、`progress_vx.x.md`、`dev_log_vx.x.md`
 
-当前阶段判断：**v0.45.0 Candidate，本地回归前准备完成，正式回归未启动**。见[产品与工程质量](v0.45-product-engineering.md)。稳定集待评测 / 883，挑战集待评测 / 376。
+当前阶段判断：**v0.45.0 Candidate，test 回归候选已冻结，正式回归未启动**。运行材料与题库取自 `6d5896c`，见[产品与工程质量](v0.45-product-engineering.md)。稳定集待评测 / 883，挑战集待评测 / 376。
 <!-- project-status: version=0.45.0; state=candidate -->
 
 ### 稳定基线 v0.44.0
