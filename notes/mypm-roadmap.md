@@ -25,7 +25,7 @@ MyP-M-A 是面向团队协作与 Vibe Coding 的通用中文产品经理助理�
 
 ### 历史发布与验证记录
 
-以下各版本的“当前”“最新”和回退关系均按当时记录解读，不替代上方候选状态。
+以下各版本的“当前”“最新”和回退关系均按当时记录解读，不替代上方候选状态。已移出的计划、进度和日志见[开发记录索引](version-tags.md#开发记录)，历史调研见[早期研究](version-tags.md#早期研究)。
 
 v0.44 的回退基线：已发布的 v0.43.0，见[发布决定](v0.43-stable-decision.md)及[版本身份](v0.43-candidate-identity.md)。原技术结论仍为部分通过。更早的[历史基线](v0.42-stable-decision.md)不替代本版验证。
 
@@ -68,7 +68,7 @@ v0.43 证据治理：当时的[发布证据索引](../evals/release-evidence-v04
 
 状态：Stable；运行时实现提交 `5e74373`，治理与 README 收口提交 `414c114` 已同步远端 main，tag `v0.41.0` 固定在 `1272717`；评测治理 R1～R5 已关闭，双引擎静态校验通过，README 视觉复查仍待验证
 
-- 事实源：`notes/v0.41-team-boundary-prd.md`、`notes/dev_plan_v0.41.md`、`notes/progress_v0.41.md`、`notes/v0.41-evidence-impact.md`。
+- 事实源：[团队边界 PRD](v0.41-team-boundary-prd.md)、[实施记录](version-tags.md#开发记录)、[证据影响](v0.41-evidence-impact.md)。
 - 不新增入口；以 `delivery_mode` 在团队协作型与 Vibe Coding 全流程型之间解析交付深度。
 - 团队模式保留完整产品合同，但不猜物理 schema、SQL、端点、代码结构、测试实现、CI 或部署方案。
 - Vibe Coding 模式继续保留 v0.40 之前已验证的工程增强深度；双模式共享事实、范围、数字、状态和验收语义。
@@ -124,7 +124,7 @@ v0.43 证据治理：当时的[发布证据索引](../evals/release-evidence-v04
 
 状态：未独立发布，已并入 v0.38；独立验收发现的动态面板、冻结复算、报告派生和脚本范围缺口均已整改，最终独立 `/acceptance` 确认 AC-001～AC-015 全部通过
 
-- 事实源：`notes/v0.37-idea-pool.md`、`notes/v0.37-fact-fidelity-prd.md`、`notes/dev_plan_v0.37.md`、`notes/progress_v0.37.md`。
+- 事实源：[需求池](v0.37-idea-pool.md)、[事实保真 PRD](v0.37-fact-fidelity-prd.md)、[实施记录](version-tags.md#开发记录)。
 - 新增事实、范围、历史状态、数值来源与一致性合同；未新增入口、框架、能力卡或默认加载依赖。
 - EB-08、EB-12 各 4/4 跨模型 P0 样本无关键违规；EB-11 首轮控制回退经局部修复和定向重评关闭。
 - 12 条 Luna medium Candidate 面板 12/12 有效，正确性 46/48，最终关键违规 0；各维度分开报告，无统一总分。
@@ -138,7 +138,7 @@ v0.43 证据治理：当时的[发布证据索引](../evals/release-evidence-v04
 
 状态：Stable（已同步远端）；M0～M5 与独立 `/acceptance` 已通过，运行时提交 `4bf426c`、状态提交 `83e619c` 与 tag `v0.36.0` 已同步远端，尚未创建 Release
 
-- 事实源：`notes/v0.36-capability-ecosystem-prd.md`、`notes/dev_plan_v0.36.md`、`notes/progress_v0.36.md`。
+- 事实源：[能力生态 PRD](v0.36-capability-ecosystem-prd.md)、[实施记录](version-tags.md#开发记录)。
 - 新增离线能力注册表，首批三张卡保持 pilot，不形成新入口、第二套方法正文或默认运行时依赖。
 - 默认五入口装配相对 v0.35 零增长；按需能力上下文分别可度量、可回退。
 - 外部同题面板与 FR-007 逐项绑定，覆盖 3 个行为候选、12 条任务、36 份有效回答和 12 份新鲜盲评。MyP-M-A 未全面领先，EB-08/12 的关键范围与事实继承缺口已进入 backlog。
@@ -167,7 +167,7 @@ v0.43 证据治理：当时的[发布证据索引](../evals/release-evidence-v04
 
 状态：Stable，M0～M5 与独立 `/acceptance` 已通过，提交与 tag `v0.34.0` 已同步远端；尚未创建 Release
 
-- 事实源：`notes/v0.34-governance-prd.md`、`notes/dev_plan_v0.34.md`、`notes/progress_v0.34.md`。
+- 事实源：[治理 PRD](v0.34-governance-prd.md)、[实施记录](version-tags.md#开发记录)、[独立验收](v0.34-acceptance.md)。
 - 主线：五入口上下文预算、触发新鲜度、固定核心 + 本版差量面板、validator 模块化和文档事实源治理。
 - 当前成果：合同注册表、9 条固定核心、动态差量/控制面板、v0.33 回放和双轨 validator 已通过；五入口 reference 治理完成，四个重入口正式负载最终平均下降 `33.11%`。
 - 行为证据：`/idea` Terra `92/106 -> 99/106`，`/prd` Sol `114/120 -> 120/120`；异步状态回退修复后关键候选样本双模型 `9/9`。`/acceptance` Terra `86/89 = 86/89`，主验收用例提升且控制项复验闭合。

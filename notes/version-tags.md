@@ -35,6 +35,36 @@
 | `v0.43.0` | `v0.43.0^{commit}` | Stable 快照 | 2026-10-19 发布；c0ab8cb 的后续状态提交，包含正式 README、路由、可选 Memory/日志和已接受风险 |
 | `v0.44.0` | `e6715c2` | Stable 快照 | [维护记录](v0.44-field-maintenance.md)；v0.45 候选的稳定回退基线 |
 
+## 历史资料索引
+
+查某一版当时包含什么，用上表对应的 tag。查后来补齐的实施过程，用下面的存档。两者有时不同，例如 v0.41 打 tag 后才补记了同步结果。当前状态以[路线图](mypm-roadmap.md)为准。
+
+### 开发记录
+
+下表原件统一取自 [v0.44.0 的 notes](https://github.com/NzyZzz1998/MyP-M-A/tree/v0.44.0/notes)，逐文件核对过 Git 对象，与移出前内容相同。存档位置不代表该版发布状态。
+
+| 版本 | 当时的结论与依据 | 原件 |
+|---|---|---|
+| v0.34 | [入口预算与评测门禁验收](v0.34-acceptance.md) | [计划](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_plan_v0.34.md) · [进度](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/progress_v0.34.md) · [日志](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_log_v0.34.md) |
+| v0.36 | [外部对标和公开案例的原始要求](v0.36-capability-ecosystem-prd.md)，试点不等于默认接入 | [计划](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_plan_v0.36.md) · [进度](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/progress_v0.36.md) · [日志](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_log_v0.36.md) |
+| v0.37 | [事实保真](v0.37-fact-fidelity-prd.md)并入 v0.38，未独立发布 | [计划](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_plan_v0.37.md) · [进度](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/progress_v0.37.md) · [日志](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_log_v0.37.md) |
+| v0.41 | [团队交付边界](v0.41-team-boundary-prd.md)与[评测治理验收](v0.41-governance-acceptance.md) | [计划](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_plan_v0.41.md) · [进度](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/progress_v0.41.md) · [日志](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/dev_log_v0.41.md) |
+
+本地有该 tag 时，可用 `git show v0.44.0:notes/progress_v0.37.md` 读取原件，不必切换分支。v0.38 的进度仍用于自测，v0.39、v0.40 的过程文件列入[冻结基线](v0.40-baseline.json)，v0.42 的进度与日志仍由[评分校准](v0.42-eval-calibration.md)和[发布决定](v0.42-stable-decision.md)引用。这四组保留在当前目录。
+
+### 早期研究
+
+- 流程与提示词：[v0.19 流程优化](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/archive/v0.19-workflow-optimization.md)、[v0.21 交接基线](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/archive/v0.21-prompt-entry-baseline.md)、[提示词架构审计](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/archive/opus-5-prompt-architecture-audit.md)。
+- 交付与验证：[v0.33 执行密度计划](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/archive/v0.33-execution-density-plan.md)、[工具链烟测](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/archive/v0.33-toolchain-smoke.md)。历史工具可用性不代表当前环境。
+- [PM Skill 调研](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/pm-skill-reference-notes.md)留下的关键问题是“谁在什么场景遇到了问题，样本能否支撑判断”。现行做法见[机会判断](../references/idea.md)和[数据分析](../references/data-analysis.md)。
+- [阶段工具审计](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/notes/stage-tooling-audit.md)记录了方案尚未确认就交给开发、自动化结果被当成真机验收等风险。现行做法见[职责边界](../references/work-mode-boundary.md)、[验收与人工补证](../references/acceptance.md)和[工具选择](../references/tooling.md)。旧文的四入口及自动生成开发计划不再是默认流程。
+
+### 后续归档
+
+1. 版本收口后，保留决策、验收、未关闭风险和复现所需的材料。先查脚本、清单、模板和文档引用；仍需离线读取或没有等价快照的文件留在仓库。
+2. 仅剩历史查阅价值的材料，先核实远端 tag 指向的提交，再用 `git rev-parse HEAD:路径` 和 `git rev-parse 标签:路径` 比较文件对象，并确认工作区没有未提交修改。若版本标签不含后补记录，选择包含完整内容的后续快照，不移动旧标签。
+3. 在此处登记原件，更新入口链接，再移出副本。检查链接、严格校验和候选运行材料、题库摘要；原件不可还原或依赖受损时保留该组。归档不改写历史结论，也不算新增行为验证。
+
 ## 边界
 
 - 可验证的 v0.15～v0.44 版本现有 30 个 annotated tag，本地与远端一致；v0.21、v0.37、v0.39 保留记录、归档、候选后缀，不将其改写为独立 Stable 发布。
