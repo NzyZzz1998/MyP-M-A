@@ -124,15 +124,17 @@ mypm /acceptance
 - **团队协作**（`delivery_mode=team_pm`）：说清角色、状态、分支、失败处理和验收条件。设计负责交互稿，研发选择实现，不在需求里替他们指定表结构或接口。
 - **Vibe Coding**（`delivery_mode=vibe_coding`）：明确委托 Agent 继续实现时，补充原型、开发计划、实现约束、验证和回退。比如“商品停用后不能再下单”，要查**新建、复制、批量导入**是否都校验了商品状态，同时保护历史订单的展示。
 
-选择模式不等于授权改代码、提交或发布。[职责边界](references/work-mode-boundary.md) · [开发协作模板](templates/prd-template.md) · [共享规则怎么改](references/development-handoff.md)
+选择模式不等于授权改代码、提交或发布。[职责边界](references/work-mode-boundary.md) · [团队 PRD](templates/prd-team-template.md) · [开发协作模板](templates/prd-template.md) · [共享规则怎么改](references/development-handoff.md)
 
 <details>
 <summary>查看从接手项目到验收的工作流</summary>
 
+图中的开发承接是可选阶段，不是第六个命令。团队项目可以在 PRD 评审后把设计、实现和测试分给对应角色，等有交付物再验收。
+
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/readme/product-loop-mobile.svg">
-    <img src="assets/readme/product-loop.svg" width="100%" alt="评审现状、判断需求、写 PRD，确认后承接开发，最终按实际产物验收。任何阶段都可以用 /prompt 交接。">
+    <img src="assets/readme/product-loop.svg" width="100%" alt="评审现状、判断需求、写 PRD，按授权承接开发，最终按实际产物验收。任何阶段都可以用 /prompt 交接。">
   </picture>
 </p>
 
@@ -145,7 +147,7 @@ mypm /acceptance
 | 想弄清的问题 | 提问示例 |
 | --- | --- |
 | 旧系统到底怎么运作？ | **/review** 用 panova 追踪“取消订单”：谁能操作，哪个系统写入结果，哪些入口可能绕过限制？ |
-| 改动是否覆盖了需求？ | **/acceptance** 用 oil-diff 对照已冻结的差异，列出受影响的业务路径、已实测的部分和证据缺口。
+| 改动是否覆盖了需求？ | **/acceptance** 用 oil-diff 对照已冻结的差异，列出受影响的业务路径、已实测的部分和证据缺口。 |
 
 这两项是 v0.45 的[只读方法适配](references/business-evidence-adapters.md)。仅在明确选择、确需取证且本地入口校验通过时使用，不会自动下载安装、运行上游脚本或启动服务。变更解读不能代替代码审查或验收。
 
@@ -196,10 +198,11 @@ mypm /review
 
 ## 本版验证
 
-**v0.45.0 候选已[冻结](https://github.com/NzyZzz1998/MyP-M-A/commit/6d5896c9a032734cc90d67f140500b40c104a2d7)，尚未开始全量回归。** 以下是定向检查，不能据此判断整版优于 v0.44。
+**v0.45.0 候选已[冻结](https://github.com/NzyZzz1998/MyP-M-A/commit/6b054cc35827e4ae9a95b2a3b687efa91d17cd3f)，尚未开始全量回归。** 可以从[五个独立示例](examples/showcase/README.md)试用。以下是开发期间的定向观察，不是当前快照的全量成绩，也不代表整版优于 v0.44。
 
 | 核对了什么 | 观察到的结果 |
 | --- | --- |
+| 跨端验收 | 电脑提交 71 号记录，手机恢复 73 号记录。试答保留了两端的局部成功，把同一条记录能否跨端恢复留为待验证。 |
 | 团队 PRD | 合成阅读清单样本有 10 条验收用例。保留身份、过期、核对失败和换端要求；未确认的跳转建议没有变成验收条件。未做真机测试。 |
 | 测试能否发现错误 | 最终订单样本在正常实现上通过 18 项测试。逐一引入 13 个故障，均被对应断言检出，未出现额外异常。另有 2 种同义改写被正确接受，2 条错误指令被拒绝。 |
 | 本地诊断 | 离线回放区分了提出变更、实际改稿和禁止写入。真实工作中是否漏记仍需观察。 |
@@ -211,7 +214,7 @@ mypm /review
 
 - 每套配置 253 道题：114 道稳定题、46 道挑战题、34 道入口触发题、59 道补充题。另有 9 项集成验证。
 - 按检查项计：稳定集待评测 / 883，挑战集待评测 / 376。与 v0.44 可配对的 245 道题仍需按同一条件比较。
-- 已知限制：简单调研可能展开过多；措辞变化、跨端实操和外部工具的完整执行仍需复核。
+- 已知限制：一次试答把推导出的校验时点写进了必过项。已修订规则和模板，尚未独立复测。简单调研可能展开过多；措辞变化、跨端实操和外部工具的完整执行仍需复核。
 
 [候选记录](notes/v0.45-product-engineering.md) · [评测方法](evals/README.md) · [历轮结果](notes/evaluation-history.md) · [已知问题](notes/skill-improvement-backlog.md) · [v0.44 稳定版验证](https://github.com/NzyZzz1998/MyP-M-A/blob/v0.44.0/README.md#本版验证)
 
