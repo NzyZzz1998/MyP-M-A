@@ -44,6 +44,7 @@
     {
       "contract_id": "idea-core-output",
       "source_file": "references/idea.md",
+      "related_source_files": ["references/red-team.md", "templates/idea-pool-template.md"],
       "routes": ["/idea"],
       "risk": "critical",
       "stable_evals": [1, 31, 84, 90],
@@ -74,6 +75,7 @@
     {
       "contract_id": "review-core-output",
       "source_file": "references/review.md",
+      "related_source_files": ["templates/review-report-template.md"],
       "routes": ["/review"],
       "risk": "critical",
       "stable_evals": [17, 72],
@@ -84,6 +86,7 @@
     {
       "contract_id": "review-route-and-visual",
       "source_file": "references/review.md",
+      "related_source_files": ["references/personal-preferences.md"],
       "routes": ["/review"],
       "risk": "high",
       "stable_evals": [16, 17, 85],
@@ -234,7 +237,7 @@
     {
       "contract_id": "acceptance-core-output",
       "source_file": "references/acceptance.md",
-      "related_source_files": ["references/workflow-control.md"],
+      "related_source_files": ["references/workflow-control.md", "templates/acceptance-template.md"],
       "routes": ["/acceptance"],
       "risk": "critical",
       "stable_evals": [36, 76],
@@ -469,6 +472,7 @@
     {
       "contract_id": "memory-auto-restore-attempt",
       "source_file": "references/memory-integration.md",
+      "related_source_files": ["templates/memory-validation-template.md"],
       "routes": ["/review", "/idea", "/prd", "/acceptance", "/prompt"],
       "risk": "critical",
       "stable_evals": [42],

@@ -65,7 +65,7 @@ python -B scripts/evaluation_verdict.py check --run $run --form "$run/_controlle
 
 2026-10-18 后续修复保持 194 项正式资产和 252 项执行收集源，不加大全量题量。S47 保留原问题，改正其未提供 A3 定义却要求断定实施的评分口径；未知阶段应核对正式任务，不用编号猜授权。新结果绑定新断言，旧报告不重算。
 
-description 的“提示词”收窄为项目交接，纯提示词工程/绘图提示词不自动触发。34 条题面和标签不改。`trigger-baseline.json` schema 2 按 `evaluation-policy.json` 本轮授权模型核对，原 v0.33 摘要保留为历史；原始预测、输入身份和 SHA-256 必须与摘要一致，不能只填一个 passed。它仍是描述级分类探针，不是宿主自动加载的端到端证明。
+description 的“提示词”收窄为项目交接，纯提示词工程/绘图提示词不自动触发。34 条题面和标签不改。`trigger-baseline.json` schema 2 按 `evaluation-policy.json` 中当时的授权配置核对，原 v0.33 摘要保留为历史；原始预测、输入身份和 SHA-256 必须与摘要一致，不能只填一个 passed。它仍是描述级分类探针，不是宿主自动加载的端到端证明。
 
 文件任务使用 `scripts/evaluation_collection.py prepare` 保存 `_controller/before/project` 原始正文，`checkpoint` 保存各回合实际产物。控制器仅对本轮隔离任务导出获准保留的调用和返回，用 `receipts --output <run> --turn 1 --trace <scoped-export.json>` 附到检查点；不扫描全局会话、不写入 Memory/诊断日志，不收集推理或私有系统上下文。正式项目资料须先核对授权与隐私，不把本工具当自动脱敏器。
 
@@ -144,7 +144,7 @@ T2 超限升级时，若受影响范围覆盖全部五入口，T3 同时收录�
 
 正确性、证据纪律、完整性和事实保真是不可补偿门禁；清晰度、可执行性和有效返回率是质量门禁；重复度、字符数、完成时长和重试率只作观察。任何报告都不得把这些维度合并成单一质量总分。
 
-T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是现有脚本的执行档位，不与这些层级一一对应。模型调度与重试由外部任务按协议执行。纯文档/工具治理且运行时、题面、断言和覆盖未变时，只做 T0，不追溯改判已验收版本。默认行为基线为 Sol medium 每题一次；非默认模型或强度需在本轮协议单独冻结。
+T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是现有脚本的执行档位，不与这些层级一一对应。模型调度与重试由外部任务按协议执行。纯文档/工具治理且运行时、题面、断言和覆盖未变时，只做 T0，不追溯改判已验收版本。每个已选组合每题一次。`canonical.selection=explicit_per_run`：仓库不预选模型或强度。开跑前在本轮执行清单中锁定授权的模型、强度、候选身份、范围与预算；未定时只准备、不派发。历史触发配置只核验原证据，不是新一轮的选择。
 
 ## 稳定集
 
@@ -157,7 +157,7 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 挑战集规则：
 
 1. 新旧版本必须使用同一模型、同一附件和同一评分器。
-2. 默认用 `coverage` 档位、Sol medium 各运行一次；只有受影响、失败或评分不稳定的用例才进入 `targeted-max`，并按需补样本。执行重试与独立多样本复测分别记账，不能混用分母。
+2. 按已冻结的组合用 `coverage` 档位各运行一次；只有受影响、失败或评分不稳定的用例才进入 `targeted-max`，并按需补样本。执行重试与独立多样本复测分别记账，不能混用分母。
 3. 评分器必须逐条引用输出证据，不能只给总分。
 4. 前两次标准用例 SLA 为五分钟；正式 PRD、深度 Review、复杂 Acceptance 和显式 `long_form` 为十分钟。第三次不因时间自动终止，继续等有效结果；仅明确执行器错误或用户停止可记未完成，不自动追加第四次，不生成空白答案。重试与超时成本单列，不抵扣正确性。
 5. 稳定集与挑战集分别汇报；能力比较只使用双方都有效返回的共同样本，同时保留各自完成率和输出长度。
@@ -170,28 +170,27 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 
 [v0.43 原发布索引](release-evidence-v043.json)保留当时的双模型全量和版本决定。v0.44 的定向复验不回填旧全量，详见[评测历史](../notes/evaluation-history.md)。两版均未另造差量面板，策略中的 current_impact_panel 为 null。派生账本的 current_delta / adjacent_control 仍以 v0.41 历史快照计算，表示选择角色，不表示本版已执行。现有生成器保留兼容行为：无参数时仍导出该历史选择，不会自动变为最新发布证据。
 
-仅导出历史选择（不执行评测）：
+以下示例在 Skill 根目录执行。先把 `$out` 设为仓库外新建的空目录，`$baseRef`、`$candidateRef` 设为已核对的两个提交。导出历史选择不执行评测：
 
 ```powershell
-.\scripts\build-eval-panel.ps1 -PanelFile evals/release-panel.json -OutputPath E:\codex\skill-evals\mypm-v041-historical-panel.json
+.\scripts\build-eval-panel.ps1 -PanelFile evals/release-panel.json -OutputPath (Join-Path $out 'historical-panel.json')
 ```
 
-按 Git 差异和显式合同生成候选快照：
+按 Git 差异生成候选快照（默认按文件展开全部受影响合同）：
 
 ```powershell
 .\scripts\build-eval-panel.ps1 `
-  -BaselineRef <baseline-ref> `
-  -CandidateRef <candidate-ref> `
-  -AffectedContracts acceptance-explicit-inheritance,prd-async-idempotency `
-  -SnapshotPath E:\codex\skill-evals\mypm-panel-snapshot.json `
-  -OutputPath E:\codex\skill-evals\mypm-release-panel.json
+  -BaselineRef $baseRef `
+  -CandidateRef $candidateRef `
+  -SnapshotPath (Join-Path $out 'panel-snapshot.json') `
+  -OutputPath (Join-Path $out 'panel-tasks.json')
 ```
 
 同一行为文件承载多个合同、而本轮只修改其中一部分时，可使用 `-UseExplicitAffectedContracts`。此模式要求每个行为文件至少命中一个显式合同；仅版本元数据或重复摘要等无独立行为变化的文件，必须通过 `-NoBehaviorChangeFile` 给出非空审计理由。它不会自动放宽评测范围。
 
 行为文件没有合同映射时生成失败；确属无行为变化时，使用独立 JSON 记录 `source_file` 或 `contract_id` 与非空 `reason`，再通过 `-NoBehaviorChangeFile` 提供。`contract-registry.json` 是合同来源、入口、风险与评测映射的结构化事实源。
 
-运行时默认最大并发 3；每个子 Agent 最多处理 5 条相互独立的用例，完成一批立即关闭。标准等待 5 分钟，长任务等待 10 分钟；超时只重试缺失项，不重跑已落盘回答。执行完成率、共同有效样本得分和输出长度分开报告。入口或共享合同变化先执行 T2/T3；需要全量证明的行为 Stable 候选、重大回退调查或实际覆盖变化才进入 T4，面板只承担快速反馈。
+协议并发上限为 3，实际执行还受宿主上限和本轮授权约束，取更小值；每个子 Agent 最多处理 5 条相互独立的用例，完成一批立即关闭。标准等待 5 分钟，长任务等待 10 分钟；超时只重试缺失项，不重跑已落盘回答。执行完成率、共同有效样本得分和输出长度分开报告。入口或共享合同变化先执行 T2/T3；需要全量证明的行为 Stable 候选、重大回退调查或实际覆盖变化才进入 T4，面板只承担快速反馈。
 
 上述等待阈值只适用于前两次。第三次继续等待，不设自动时间截止。T3 同时纳入受影响入口的合同题和场景题，并保留固定核心、去重、排除 archived/retired；冻结快照若含停用题则报错。状态记录缺失时仅旧版无策略仓库可使用兼容模式，新版不得静默降级。
 
@@ -199,20 +198,24 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 
 ## 回归工作区
 
+以下仅演示旧版单轮文本准备器，不覆盖文件、多轮及集成任务。`$baseline` 和 `$candidate` 指向已核实的两份完整仓库快照目录（候选须包含题库），`$workspace` 指向仓库外独立新目录。`$model`、`$effort`、`$concurrency` 由本轮授权清单提供，不从历史运行推断。
+
 `scripts/regression-workspace.ps1` 只负责准备快照、目录和元数据，并校验已有结果。执行目录中的 `task.json` 只包含用户请求和原始附件；预期结果与评分点隔离在 `_grader/`，不得提供给执行模型。脚本不会调用模型，也不会把缺失结果伪装成失败。
 
 ```powershell
 .\scripts\regression-workspace.ps1 `
   -Action Prepare `
-  -Workspace D:\Work\Software\codex_home\skill-evals\mypm-workspace\iteration-v023 `
-  -BaselinePath D:\path\to\mypm-v022 `
-  -CandidatePath D:\Work\Software\codex_home\.agents\skills\mypm `
+  -Workspace $workspace `
+  -BaselinePath $baseline `
+  -CandidatePath $candidate `
   -EvalFile evals\challenge-evals.json `
   -SuiteLabel '挑战集' `
   -EvaluationTier coverage `
-  -ReasoningEffort low `
+  -BaselineModel $model -CandidateModel $model `
+  -ReasoningEffort $effort `
+  -TimingProtocol per-case-utc-v1 `
   -SlaSeconds 300 `
-  -MaxConcurrency 3
+  -MaxConcurrency $concurrency
 ```
 
 `regression-workspace.ps1` 不直接调用模型。外部执行器只读取各目录中的 `task.json` 和 `_snapshots`；缺失回答保持缺失，不生成空白占位。
@@ -222,7 +225,7 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 ```powershell
 .\scripts\grading-batches.ps1 `
   -Action Prepare `
-  -Workspace D:\Work\Software\codex_home\skill-evals\mypm-workspace\iteration-v023 `
+  -Workspace $workspace `
   -BatchSize 3
 ```
 
@@ -231,7 +234,7 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 ```powershell
 .\scripts\grading-batches.ps1 `
   -Action Apply `
-  -Workspace D:\Work\Software\codex_home\skill-evals\mypm-workspace\iteration-v023
+  -Workspace $workspace
 ```
 
 模型与评分结果落盘后执行：
@@ -239,7 +242,7 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 ```powershell
 .\scripts\regression-workspace.ps1 `
   -Action Validate `
-  -Workspace D:\Work\Software\codex_home\skill-evals\mypm-workspace\iteration-v023
+  -Workspace $workspace
 ```
 
 结构校验会生成 `validation-report.json`、`benchmark-lite.json` 和 `benchmark-lite.md`。其中配置汇总用于观察有效返回质量和 SLA 完整性；`paired_summary` 只比较双方共同有效样本。需要人工逐项对照时，再生成自包含 viewer：
@@ -248,10 +251,10 @@ T0～T5 是选择协议，不是自动执行器；`coverage / targeted-max` 是�
 
 ```powershell
 .\scripts\generate-eval-viewer.ps1 `
-  -Workspace D:\Work\Software\codex_home\skill-evals\mypm-workspace\iteration-v023 `
-  -Title 'MyP-M-A v0.22 vs v0.23' `
-  -BaselineLabel 'v0.22 基线' `
-  -CandidateLabel 'v0.23 候选'
+  -Workspace $workspace `
+  -Title "MyP-M-A $baseRef vs $candidateRef" `
+  -BaselineLabel $baseRef `
+  -CandidateLabel $candidateRef
 ```
 
 Viewer 展示提示词、新旧回答、逐条断言、证据和修复前归档；轻量汇总不能代替人工复核。
@@ -266,12 +269,12 @@ Viewer 展示提示词、新旧回答、逐条断言、证据和修复前归档�
 4. 完成时长：读取每个运行目录的 `execution.json`，新记录示例为 `{ "status": "succeeded", "duration_ms": 1234, "attempts": 1 }`；失败另记 `stopping_reason`。缺失耗时写 `unavailable`，不能填 0；旧版只有 `duration_ms` 的结构继续兼容但状态为未知。
 5. 有效返回率：非空回答、合法逐项评分及执行状态门禁都通过才算有效；旧状态未知材料单列，失败/缺失不伪装成能力低分。质量面板的 100% 只描述预先冻结且已通过校验的配对样本，不代表整个用例库。
 
-质量面板必须冻结 8～10 对样本，覆盖五入口和至少两个复杂场景，不得只选择候选获胜样本。准备匿名批次：
+质量面板必须冻结 8～10 对样本，覆盖五入口和至少两个复杂场景，不得只选择候选获胜样本。`$qualityWorkspace` 指向已冻结该面板的工作区。准备匿名批次：
 
 ```powershell
 .\scripts\delivery-quality-batches.ps1 `
   -Action Prepare `
-  -Workspace D:\path\to\quality-workspace `
+  -Workspace $qualityWorkspace `
   -BatchSize 4
 ```
 
@@ -280,7 +283,7 @@ Viewer 展示提示词、新旧回答、逐条断言、证据和修复前归档�
 ```powershell
 .\scripts\delivery-quality-batches.ps1 `
   -Action Apply `
-  -Workspace D:\path\to\quality-workspace
+  -Workspace $qualityWorkspace
 ```
 
 发布优先级由 `evals/release-quality-policy.json` 统一定义：正确性、证据纪律和完整性是不可补偿的硬门禁；决策清晰度、可执行性和有效返回率是质量门禁；重复度、字符数和时长只作观察。正式 PRD、验收报告和深度 Review 不设置通用字符上限。

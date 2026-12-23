@@ -18,7 +18,7 @@
     },
     {
       "path": "evals/contract-registry.json",
-      "sha256": "e1f03cb4060da86b3e06b06e06e85a512ce152464c224f2f348f61590847d51a"
+      "sha256": "188cb68e9f263b160f0664d94be543a59321e8a2b5651e435898fb46b41f3e07"
     },
     {
       "path": "evals/eval-lifecycle.json",
@@ -38,7 +38,7 @@
     },
     {
       "path": "evals/evaluation-policy.json",
-      "sha256": "6b910a0b2a6bbf4511406fdae07bb9f2ed3d1a0ef4e66044f21c485dd287b747"
+      "sha256": "3eb6975765c3b12511ad9efd2443f1d7a8bbf1998464b30cc05daa0123478468"
     }
   ],
   "summary": {

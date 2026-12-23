@@ -54,6 +54,7 @@ function New-Fixture {
     Write-TestFile -Path (Join-Path $tempRoot 'capabilities\test\problem-validation.md') -Content "# test`n`ncapability:test.problem-validation`n"
     $registry = [ordered]@{ schema_version = 1; updated_at = '2026-08-17T00:00:00Z'; capabilities = @($Capabilities) }
     Write-TestFile -Path (Join-Path $tempRoot 'capabilities\registry.json') -Content (($registry | ConvertTo-Json -Depth 20) + "`n")
+    Write-TestFile -Path (Join-Path $tempRoot 'capabilities\README.md') -Content "## Pilot (1)`n`n- [Test problem validation](test/problem-validation.md)`n"
 }
 
 function Assert-Validation {
@@ -122,6 +123,13 @@ function Assert-PublicCaseValidation {
 try {
     New-Fixture -Capabilities @((New-Capability))
     Assert-Validation -ShouldPass $true -Name 'positive'
+    $guide = Join-Path $tempRoot 'capabilities\README.md'
+    Write-TestFile -Path $guide -Content "## Pilot (2)`n`n- [Test problem validation](test/problem-validation.md)"
+    Assert-Validation -ShouldPass $false -Name 'pilot count drift'
+    Write-TestFile -Path $guide -Content "## Pilot (1)`n`n- [Test problem validation](test/other.md)"
+    Assert-Validation -ShouldPass $false -Name 'same count, different pilot'
+    Write-TestFile -Path $guide -Content "## Pilot (1)`n`n- [Test problem validation](test/problem-validation.md)`n- [Test problem validation](test/problem-validation.md)"
+    Assert-Validation -ShouldPass $false -Name 'duplicate pilot'
 
     $first = New-Capability
     $second = New-Capability
@@ -234,7 +242,7 @@ try {
     }
     Assert-PublicCaseValidation -ShouldPass $false -Name 'public case privacy findings' -Pattern 'privacy scan has findings'
 
-    Write-Host 'v0.36 governance self-test passed: capabilities positive=1 negative=6; benchmark positive=1 negative=6; public cases positive=1 negative=6'
+    Write-Host 'v0.36 governance self-test passed: capabilities positive=1 negative=9; benchmark positive=1 negative=6; public cases positive=1 negative=6'
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

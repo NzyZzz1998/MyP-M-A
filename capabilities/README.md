@@ -2,7 +2,17 @@
 
 本目录是五个用户入口之下的内部能力层。入口负责识别阶段和交付类型；能力卡只补充当前决策真正需要的方法合同，不成为新的命令或第二套工作流。
 
-当前 `registry.json` 登记六张 `pilot` 卡：问题验证、产品数据分析、战略与市场进入决策、协作项目证据适配、产品数据证据适配、决策图表适配。适配卡只在对应证据或可视化问题命中时加载；图表卡遵循 `references/chart-delivery.md`，不进入默认五入口负载。
+## Pilot (7)
+
+- [问题验证](discovery/problem-validation.md)
+- [产品数据分析](analytics/product-data-analysis.md)
+- [战略与市场进入决策](strategy/strategy-gtm-decision.md)
+- [协作项目证据适配](collaboration/project-evidence-adapter.md)
+- [产品数据证据适配](analytics/product-evidence-adapter.md)
+- [决策图表适配](visualization/decision-chart-adapter.md)
+- [语义图解适配](visualization/decision-diagram-adapter.md)
+
+以 [能力注册表](registry.json) 为准。按决策需要选择，不把试点当成默认启用。图表和语义图解的交付边界见[图表交付](../references/chart-delivery.md)。
 
 ## 三条治理合同
 

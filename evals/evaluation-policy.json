@@ -160,10 +160,11 @@
   ],
   "execution_profiles": {
     "canonical": {
-      "model": "gpt-5.6-sol",
-      "reasoning_effort": "medium",
+      "selection": "explicit_per_run",
+      "model": null,
+      "reasoning_effort": null,
       "runs_per_case": 1,
-      "purpose": "贴近主要真实使用环境的默认行为基线。"
+      "purpose": "每轮按授权在执行清单中冻结模型与强度；空值只允许准备，不能派发。"
     },
     "standard_sla_seconds": 300,
     "long_form_sla_seconds": 600,

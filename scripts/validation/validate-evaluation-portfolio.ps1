@@ -52,7 +52,15 @@ function Invoke-MypmEvaluationPortfolioValidation {
     if ([int]$policy.execution_profiles.max_concurrency -lt 1 -or [int]$policy.execution_profiles.max_concurrency -gt 3) { Add-MypmValidationError -Result $result -Message 'Evaluation max_concurrency must be between 1 and 3' }
     if ([int]$policy.execution_profiles.max_cases_per_agent -lt 1 -or [int]$policy.execution_profiles.max_cases_per_agent -gt 5) { Add-MypmValidationError -Result $result -Message 'Evaluation max_cases_per_agent must be between 1 and 5' }
     if ([int]$policy.execution_profiles.canonical.runs_per_case -lt 1) { Add-MypmValidationError -Result $result -Message 'Evaluation runs_per_case must be positive' }
-    if ([string]::IsNullOrWhiteSpace([string]$policy.execution_profiles.canonical.model) -or [string]$policy.execution_profiles.canonical.reasoning_effort -notin @('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra')) { Add-MypmValidationError -Result $result -Message 'Evaluation canonical model or reasoning effort is invalid' }
+    $canonical = $policy.execution_profiles.canonical
+    if ($canonical.selection -cne 'explicit_per_run') {
+        Add-MypmValidationError -Result $result -Message 'Evaluation selection must be explicit_per_run'
+    }
+    foreach ($key in @('model', 'reasoning_effort')) {
+        if ($key -notin $canonical.PSObject.Properties.Name -or $null -ne $canonical.$key) {
+            Add-MypmValidationError -Result $result -Message "Evaluation canonical.$key must be null; bind it in the authorized run"
+        }
+    }
     $finalTimeout = $policy.execution_profiles.PSObject.Properties['final_attempt_timeout_seconds']
     if ([string]$policy.execution_profiles.final_attempt_policy -ne 'wait_for_result' -or $null -eq $finalTimeout -or $null -ne $finalTimeout.Value) {
         Add-MypmValidationError -Result $result -Message 'Final attempt must wait for a result without a time-based cutoff'

@@ -191,6 +191,9 @@ try {
         @{ name = 'attempts'; pattern = 'three-attempt'; mutate = { param($value) $value.execution_profiles.max_attempts = 4 } },
         @{ name = 'concurrency'; pattern = 'max_concurrency'; mutate = { param($value) $value.execution_profiles.max_concurrency = 4 } },
         @{ name = 'runs'; pattern = 'runs_per_case'; mutate = { param($value) $value.execution_profiles.canonical.runs_per_case = 0 } },
+        @{ name = 'model'; pattern = 'canonical.model'; mutate = { param($value) $value.execution_profiles.canonical.model = 'legacy' } },
+        @{ name = 'effort'; pattern = 'canonical.reasoning_effort'; mutate = { param($value) $value.execution_profiles.canonical.reasoning_effort = 'medium' } },
+        @{ name = 'selection'; pattern = 'explicit_per_run'; mutate = { param($value) $value.execution_profiles.canonical.PSObject.Properties.Remove('selection') } },
         @{ name = 'retry'; pattern = 'missing: retry_policy'; mutate = { param($value) $value.execution_profiles.PSObject.Properties.Remove('retry_policy') } }
     )
     foreach ($test in $policyMutations) {

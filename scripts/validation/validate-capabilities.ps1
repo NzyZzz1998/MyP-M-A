@@ -175,8 +175,20 @@ function Invoke-MypmCapabilitiesValidation {
         }
     }
 
+    $pilots = @($capabilities | Where-Object status -eq 'pilot')
+    $guide = Read-MypmUtf8Text -Path (Join-Path $root 'capabilities\README.md') -Result $result -Label 'capabilities/README.md'
+    $sections = [regex]::Matches([string]$guide, '(?ms)^## Pilot \((\d+)\)\r?\n(.*?)(?=^## |\z)')
+    if ($sections.Count -ne 1 -or $sections[0].Groups[1].Value -cne [string]$pilots.Count) {
+        Add-MypmValidationError -Result $result -Message 'Pilot heading count does not match capability registry'
+    } else {
+        $links = @($sections[0].Groups[2].Value -split '\r?\n' | Where-Object { $_ -match '^- ' })
+        $expected = @($pilots | ForEach-Object { '- [{0}]({1})' -f $_.name_zh, ($_.card_file -replace '^capabilities/', '') })
+        if ($links.Count -ne $expected.Count -or @($expected | Where-Object { $_ -cnotin $links }).Count) {
+            Add-MypmValidationError -Result $result -Message 'Pilot names or card links do not match capability registry'
+        }
+    }
     $result.Metrics['capabilities'] = $capabilities.Count
-    $result.Metrics['pilot'] = @($capabilities | Where-Object status -eq 'pilot').Count
+    $result.Metrics['pilot'] = $pilots.Count
     $result.Metrics['active'] = @($capabilities | Where-Object status -eq 'active').Count
     return $result
 }
