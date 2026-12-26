@@ -308,4 +308,4 @@ Git 安装请在安装目录运行 `git status -sb` 和 `git remote get-url orig
 
 第三方 Skill、工具及素材仍适用各自的许可，详见[扩展清单](capabilities/provider-registry.json)和[能力清单](capabilities/registry.json)。
 
-<!-- project-status: version=0.45.0; state=stable-local-pending -->
+<!-- project-status: version=0.45.0; state=remote-synced -->

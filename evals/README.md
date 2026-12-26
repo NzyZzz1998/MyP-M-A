@@ -28,7 +28,7 @@
 
 当前索引 v2：**194 项正式资产**（160 项稳定与挑战、34 题描述触发）加 **68 项补充**。全收集共 262 项，其中 253 道模型题、9 项独立集成。1,546 条文字检查和 34 个布尔标签是判据清单，不是 1,580 个等权得分点。实际分母由命令生成，不把这里的数量当作固定门槛。
 
-v0.45 追加[产品与工程专项](v045-quality-cases.json)：Q01～Q08 为判断题、策略探针和逐轮任务，Q09/Q10 分别由路由和快照测试提供集成证据。正式资产不变。历史 252 项与新索引分开；跨版只配对题面、附件与判据一致的项目，不把专项或旧成绩回填到新候选。[当前版本证据](current-release-evidence.json)对应本地稳定版 R13，[公开版 v0.44.0](release-evidence-v044.json)单独归档。技术验收与[维护者决定](../notes/v0.45-product-engineering.md)分别记录。
+v0.45 追加[产品与工程专项](v045-quality-cases.json)：Q01～Q08 为判断题、策略探针和逐轮任务，Q09/Q10 分别由路由和快照测试提供集成证据。正式资产不变。历史 252 项与新索引分开；跨版只配对题面、附件与判据一致的项目，不把专项或旧成绩回填到新候选。[当前版本证据](current-release-evidence.json)对应正式版 `v0.45.0`（R13），[上一稳定版 v0.44.0](release-evidence-v044.json)单独归档。技术验收与[维护者决定](../notes/v0.45-product-engineering.md)分别记录。
 
 ```powershell
 python -B scripts/evaluation_collection.py check
@@ -110,7 +110,7 @@ v0.41 起，评测“资产目录”和“每轮执行面板”分开治理。�
 | 挑战集 | `challenge-evals.json` | 暴露证据冲突、边界和复杂决策缺口 | 与稳定集分开执行、评分和汇报 |
 | 触发集 | `trigger-evals.json` | 验证该不该进入 MyP-M-A 以及入口识别 | description、宿主配置或触发题面变化时运行 |
 | 固定核心 | `release-panel-core.json` | 五入口、数据、工具、Memory 和高风险证据的长期冒烟 | 每个行为候选进入 T1/T2 |
-| 当前版本证据 | [current-release-evidence.json](current-release-evidence.json) | v0.45.0 R13 四档全量及同口径历史对照；本地待提交 | 证据索引，不是调度器或发布授权 |
+| 当前版本证据 | [current-release-evidence.json](current-release-evidence.json) | v0.45.0 R13 四档全量及同口径历史对照；标签 `v0.45.0` | 证据索引，不是调度器或发布授权 |
 | 历史差量 | `release-panel.json` | v0.41 相对 v0.40 的固定核心、合同差量和相邻控制 | 保留原字节；不代表当前执行或覆盖 |
 | 外部对标 | `external-benchmark-contract.json` | 与其他 PM Skill 做同协议观察 | 只在里程碑版本或专项研究运行 |
 

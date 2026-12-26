@@ -14,12 +14,12 @@ MyP-M-A 是面向团队协作与 Vibe Coding 的通用中文产品经理助理�
 
 团队 PRD 默认交评审与协作角色承接。受托工程承接是内部阶段，不新增入口；计划、进度、开发日志与实际实施各按授权处理。
 
-当前阶段判断：**v0.45.0 Stable（R13，本地待提交）。** R10 为预览基线；R11 先核对授权与指标，R12、R13 聚焦评审。R13 全过 841 / 1,012，比统一口径重评与补测后的 R10 多 21 份，评审贡献 18 份。已知问题保留，后续结合真实案例复核建议被误作已定要求、验收条件重叠和缺少复现证据的问题。见[版本决定](v0.45-product-engineering.md)、[评测历史](evaluation-history.md)与[跟踪项](skill-improvement-backlog.md)。
+当前阶段判断：**v0.45.0 Stable（`main` / `v0.45.0`）。** R13 为正式版，R10 为预览基线（`test` / `v0.45.0-preview`）；R11 先核对授权与指标，R12、R13 聚焦评审。R13 全过 841 / 1,012，比统一口径重评与补测后的 R10 多 21 份，评审贡献 18 份。已知问题保留，后续结合真实案例复核建议被误作已定要求、验收条件重叠和缺少复现证据的问题。见[版本决定](v0.45-product-engineering.md)、[评测历史](evaluation-history.md)与[跟踪项](skill-improvement-backlog.md)。
 
 按配置顺序 A～D，R13 稳定集逐项通过 847/883、869/883、871/883、869/883；挑战集逐项通过 341/376、344/376、349/376、346/376。配置与整题统计分列在评测历史。
-<!-- project-status: version=0.45.0; state=stable-local-pending -->
+<!-- project-status: version=0.45.0; state=remote-synced -->
 
-### 公开版本与回退基线 v0.44.0
+### 上一稳定版与回退基线 v0.44.0
 
 发布内容提交 `5fec12b`，三项定向复核已通过；标签 `v0.44.0` 指向 `e6715c2`。见[维护范围与回退](v0.44-field-maintenance.md)、[评测历史](evaluation-history.md)和[专项路由核验](provider-routing-update-20261213.md)。
 

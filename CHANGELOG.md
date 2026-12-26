@@ -1,8 +1,8 @@
 # 更新记录
 
-## v0.45.0 Stable（R13，本地待提交）
+## v0.45.0 Stable（2026-12-26）
 
-2026-12-26，维护者确认采用 R13，接受[已知限制](notes/skill-improvement-backlog.md)。本次只更新版本状态和证据索引，不改运行规则或历史评分。公开版与回退基线仍为 v0.44.0。
+正式版 `v0.45.0` 发布到 `main`，预览版 `v0.45.0-preview` 发布到 `test`。两版均采用 [MIT 许可](LICENSE)。维护者接受[已知限制](notes/skill-improvement-backlog.md)，保留原始评分与技术验收结论。见[预览版与正式版的差异](README.md#从预览版升级)。
 
 [修前回归基线](https://github.com/NzyZzz1998/MyP-M-A/commit/5c20ad860064020f1a96b7045f5b3cd051a3de4a)已完成三组回归。修订版区分 PRD 可评审与可开工、交接时的缺证与实测失败、合同要求与额外建议；补充项目恢复触发并校准对应判据。
 
