@@ -61,6 +61,11 @@ function Assert-Guards([string]$Prompt, [string]$Acceptance, [string]$Visual, [s
         @($Acceptance, '定位本轮被测对象'),
         @($Acceptance, '本次样本通过不等于稳定修复'),
         @($Review, '画到决策点'),
+        @($Review, '图内独立的待核实区'),
+        @($Review, '不连入事实链'),
+        @($Review, '把定向测试或最小复现对应到该路径'),
+        @($Visual, '同一画布内分区'),
+        @($Visual, '只证明被点名，不证明存在'),
         @($Review, '有条件的修改授权'),
         @($Data, '百分比之差用百分点'),
         @($Data, '排除合成数据和仅供宿主运转的记录'),
@@ -112,6 +117,9 @@ $mutations = @(
     @{i=2;t='正式出图与图表验收都核对来源版本/定位'}, @{i=2;t='非 HTML 不强加浏览器检查'},
     @{i=3;t='日志 `event/report` 直接访问本地 SQLite'}, @{i=3;t='正常、非零返回、超时都释放本次进程树'},
     @{i=4;t='data-analysis.md'}, @{i=5;t='重试不等于再次点击'},
+    @{i=4;t='图内独立的待核实区'}, @{i=4;t='不连入事实链'},
+    @{i=4;t='把定向测试或最小复现对应到该路径'},
+    @{i=2;t='同一画布内分区'}, @{i=2;t='只证明被点名，不证明存在'},
     @{i=5;t='先败后成仍计曾失败，不计末次失败'}, @{i=5;t='冲突且无可靠顺序的单列未知'},
     @{i=5;t='有尝试键、明确次数或一一对应保证就照算'},
     @{i=5;t='埋点实收条数看采集记录'}, @{i=5;t='同一尝试有多条记录时按尝试键去重'},
@@ -133,6 +141,21 @@ foreach ($m in $mutations) {
 }
 $stable = (Read-Text 'evals/evals.json' | ConvertFrom-Json).evals
 $challenge = (Read-Text 'evals/challenge-evals.json' | ConvertFrom-Json).evals
+$reviewRubrics = @{
+    'CH-26' = '写入请求.*同名.*关联'
+    'CH-31' = '要求.*不能.*证据'
+    'CH-35' = '图内.*四类.*图外'
+    'CH-37' = '同一画布.*分别核验'
+}
+foreach ($id in $reviewRubrics.Keys) {
+    $cases = @($challenge | Where-Object { $_.id -eq $id })
+    if ($cases.Count -ne 1 -or -not ($cases[0].expectations -match $reviewRubrics[$id])) {
+        throw "Missing review rubric: $id"
+    }
+}
+if (($challenge | Where-Object { $_.id -eq 'CH-37' }).expectations -match '拆成两张图|保留表格或') {
+    throw 'CH-37 cannot force separate canvases or a table'
+}
 $counts = @($challenge | Where-Object { $_.id -eq 'CH-25' } | ForEach-Object { $_.expectations })
 if (-not ($counts -match '待补证.*待决策.*分开.*未关闭') -or ($counts -match '不写成只有')) {
     throw 'CH-25 must distinguish evidence gaps, pending decisions and total unresolved items'

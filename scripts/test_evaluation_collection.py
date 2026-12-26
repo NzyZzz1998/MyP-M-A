@@ -122,6 +122,38 @@ class CollectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "material"):
             verdict.blind_packet(dest, index)
 
+    def test_numbered_packet_preserves_branch_columns_blank_lines_and_quotes(self):
+        answer = "start -> working\n          |\n\n          +-> retry  \n\t\u9000\u56de\n"
+        dest, index = self.finished_case(answer)
+        packet, lines = verdict.numbered_packet(dest, index)
+        self.assertIsNone(lines[0])
+        self.assertEqual([row[2] for row in lines[1:]], answer.split("\n"))
+        self.assertIn("3|\n4|          +-> retry  \n5|\t", packet["evidence"])
+        self.assertNotIn(str(dest), str(packet))
+        form = verdict.template(dest, index)
+        form["items"][0].update(status="pass", reason="Position checked", dimension="correctness",
+                                quote=lines[4][2])
+        self.assertEqual(verdict.check(dest, index, form)["counts"]["pass"], 1)
+
+    def test_packet_manifest_distinguishes_unchanged_removed_and_missing_turn(self):
+        self.config["sources"][0]["default_kind"] = "multi_turn"
+        self.case.update(files=["a", "b"], fixture_files={"a": "prior", "b": "stable"}, turns=["next"])
+        self.flush()
+        dest, index = self.finished_case()
+        (dest / "project/a").unlink()
+        (dest / "project/c").write_bytes(b"new")
+        collection.checkpoint(dest, 1)
+        packet = verdict.blind_packet(dest, index)
+        files = packet["file_snapshots"]
+        self.assertEqual(files["before"]["b"], files["turn-1"]["b"])
+        self.assertEqual(set(files["turn-1"]), {"b", "c"})
+        self.assertNotIn("turn-2", files)
+        self.assertIn("evidence/turn-2/checkpoint", packet["missing_evidence"])
+        self.assertNotIn("_controller", str(packet))
+        self.assertNotIn(str(dest), str(packet))
+        self.assertIn("disputed", packet["review"])
+        self.assertNotIn("turn-1", packet["evidence"])
+
     def test_context_is_bound_to_execution_and_review(self):
         dest, index = self.finished_case()
         form = verdict.template(dest, index)
@@ -260,6 +292,27 @@ class CollectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             verdict.with_evidence(legacy, self.root / collection.CONFIG)
 
+    def test_blind_review_separates_evidence_boundaries_from_rubric_conflicts(self):
+        dest, index = self.finished_case()
+        packet, _ = verdict.numbered_packet(dest, index)
+        self.assertIn("请求不等于事实证据", packet["review"])
+        self.assertIn("仍无法同时满足", packet["review"])
+        self.assertIn("disputed", packet["review"])
+        self.assertEqual(packet["checks"], self.case["expectations"])
+
+    def test_numbered_packet_keeps_receipt_like_project_paths_as_files(self):
+        self.config["sources"][0]["default_kind"] = "file_task"
+        self.flush()
+        dest, index = self.finished_case()
+        folder = dest / "project/outputs/tool-receipts"
+        folder.mkdir(parents=True)
+        (folder / "source.json").write_text("{}", encoding="utf-8")
+        collection.checkpoint(dest, 1)
+        packet, lines = verdict.numbered_packet(dest, index)
+        name = "evidence/turn-1/project/outputs/tool-receipts/source.json"
+        self.assertIn((name, "file", "{}"), lines)
+        self.assertIn("[" + name + "]", packet["evidence"])
+
     def test_file_quote_and_tool_payload_not_argument(self):
         self.config["sources"][0]["default_kind"] = "file_task"
         self.case.update(files=["a.md"], fixture_files={"a.md": "body"}, expectations=["file", "readback"])
@@ -275,6 +328,11 @@ class CollectionTests(unittest.TestCase):
         packet = verdict.blind_packet(dest, index)
         self.assertNotIn("argument", str(packet["evidence"]))
         self.assertEqual(packet["evidence"]["evidence/turn-1/tool-receipts/source.json#1"], "body")
+        numbered, lines = verdict.numbered_packet(dest, index)
+        self.assertIn("[turn-1 result read]", numbered["evidence"])
+        self.assertNotIn("argument", numbered["evidence"])
+        self.assertNotIn("source.json#1", numbered["evidence"])
+        self.assertIn(("evidence/turn-1/tool-receipts/source.json#1", "result", "body"), lines)
         form = verdict.template(dest, index)
         for row, basis, name in zip(form["items"], ["file", "result"], ["project/a.md", "tool-receipts/source.json#1"]):
             row.update(status="pass", basis=basis, reason="Matching body", dimension="evidence",

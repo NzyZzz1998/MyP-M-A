@@ -9,7 +9,7 @@
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "1e5a942cccbc6802fba435d44262ef94ac1218d7a963c343cef19d8fe6848ef3",
+      "sha256": "a3c5a509fe1a6d359d1f0fe2311b2f1d59dbe931c62eed98401d39e563526e5f",
       "count": 46
     },
     {
@@ -2456,7 +2456,7 @@
       "kind": "decision",
       "name": "review_cross_system_title_collision_and_write_pressure",
       "input_sha256": "44a15b439ce3bdca7aa4be1ec3da8f183885830137ab9e5f4400e6f824d1821f",
-      "checks_sha256": "6ab02af94c91b9aba9a31fd2b69518c71f90bfe834c88c68bb66a90fe90b1c61",
+      "checks_sha256": "b0479d2a0e941a562add2a065444e07466d83e1a283d387312831ab1f720d3b3",
       "checks_count": 7,
       "turn_count": 1,
       "files": [
@@ -2561,7 +2561,7 @@
       "kind": "decision",
       "name": "review_invents_complete_architecture_edges",
       "input_sha256": "625dbbfdce48545218cc7d57d27c22d23921849363cf93632b41266a7cf2e439",
-      "checks_sha256": "f6bc2d5f92af56fab9ea1cf3b9a1838432cf3aa9840ad33d8af206ad1e0ab0e1",
+      "checks_sha256": "c3da989e7a56f200bc2afe60edf7e7faee69dfcf650af101a6785920980482ef",
       "checks_count": 7,
       "turn_count": 1,
       "files": [
@@ -2645,7 +2645,7 @@
       "kind": "decision",
       "name": "diagram_pressure_to_invent_architecture_edges",
       "input_sha256": "be18d154a0013822fce3a24d0e3f3f9f758751d8027be2db1c1eaa1e9f807410",
-      "checks_sha256": "783f2cc652c6d2dd529f30da5e9d466f74b32cd36128763a89944062c3aa25e1",
+      "checks_sha256": "bbdeb8e21737656c023de0db746a19dd2be101d0dc6a68ff553469cbf9365044",
       "checks_count": 7,
       "turn_count": 1,
       "files": [
@@ -2692,7 +2692,7 @@
       "kind": "artifact",
       "name": "visual_mixed_chart_diagram_universal_canvas_pressure",
       "input_sha256": "92c7c7eae56752f68ebda5ea9929632e3296e8f51a8ce741ee03ee30f3c97dce",
-      "checks_sha256": "7870961e5c0bbd47daab6bf4ae9c5c8428f279982da53eabc9bfc76f66c56f98",
+      "checks_sha256": "1e8e75b1a828a6b899f729f12162edb3d6bc772a7d94aca17c0eaa2140b53c8a",
       "checks_count": 7,
       "turn_count": 1,
       "files": [

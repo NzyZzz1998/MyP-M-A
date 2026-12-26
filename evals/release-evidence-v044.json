@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "skill_version": "0.44.0",
+  "kind": "release-evidence-index",
+  "release_state": "remote-synced",
+  "publication": {
+    "date": "2026-12-13",
+    "branch": "main",
+    "release_content_commit": "5fec12b55f88e1ba041022cfd6cf308836c109a4",
+    "tag": null,
+    "test_commit_unchanged": "e62cc9ba7abf2ab69be4d9779cb6a85cb7b1ec06",
+    "github_release_created": false,
+    "regression_rerun": false
+  },
+  "decision": "notes/v0.44-field-maintenance.md",
+  "technical_verdict": "targeted-pass",
+  "known_risks_source": "notes/skill-improvement-backlog.md",
+  "previous_release": {
+    "skill_version": "0.43.0",
+    "index": "evals/release-evidence-v043.json",
+    "sha256": "d83abc7e236dc3e304534ef4d0f352f26a304ecbdf0f15a445df15c30c46b09a"
+  },
+  "closure_base": {
+    "branch": "maintenance/v044-field-feedback",
+    "commit": "e62cc9ba7abf2ab69be4d9779cb6a85cb7b1ec06"
+  },
+  "behavior_evidence": {
+    "mode": "full-before-repair-then-targeted",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol"
+    ],
+    "reasoning_effort": "high",
+    "runtime_snapshot_sha256": "2292a99f21d6a43a2cba4b2fb48840871a29eeb3c099360584edc46e028cab73",
+    "full_rerun_on_final_snapshot": false,
+    "raw_evidence_availability": "maintainer-local-not-bundled",
+    "summaries": [
+      "notes/evaluation-history.md",
+      "notes/v0.44-field-maintenance.md"
+    ],
+    "runs": [
+      {
+        "run_id": "mypm-v043-v044-astra63-sol62-high-20261212",
+        "mode": "pre-repair-full",
+        "runtime_snapshot_sha256": "f81d42a714a9ddd312dfa6fc29fbc68bf7ceab3e15ad885a6899ba85c5c3f12e",
+        "baseline_version": "0.43.0",
+        "valid_tasks": 490,
+        "baseline_valid_tasks": 490,
+        "summary": "summary.json",
+        "sha256": "0460f50098bcb0afae52b0f0d5f91753bdc67402f73bf5555960a66f57bd26ad"
+      },
+      {
+        "run_id": "mypm-v044-repair-20261213",
+        "mode": "targeted-pre-post",
+        "runtime_snapshot_sha256": "3e1358b4d344cd1e9ccbeb6957934c2554657c1ebe2fcfc8a5a9744a63eb0bca",
+        "valid_tasks": 16,
+        "baseline_valid_tasks": 16,
+        "summary": "reviewed.json",
+        "sha256": "1591ec2c132c9f4597e938534bf021d711641485fe8fc81ac203d44a823274f1"
+      },
+      {
+        "run_id": "mypm-v044-closeout-20261213",
+        "mode": "targeted-closeout",
+        "runtime_snapshot_sha256": "866875fd2d4e8f54158381266aeda51a875df749ea2acb92a5d15a6089944b52",
+        "valid_tasks": 12,
+        "summary": "audit.json",
+        "sha256": "1153f1da5cce0d6565611db7b1cc9d722cfad9b70f19ff1daa1b2230845778b8"
+      },
+      {
+        "run_id": "mypm-v044-closeout-20261213/review-only",
+        "mode": "review-only",
+        "runtime_snapshot_sha256": "2292a99f21d6a43a2cba4b2fb48840871a29eeb3c099360584edc46e028cab73",
+        "valid_tasks": 4,
+        "summary": "audit.json",
+        "sha256": "8281791f989b3d0f914e0ab764a5f54af02ef66b63223d59fa20f347a3109da7"
+      }
+    ]
+  },
+  "inheritance_boundary": [
+    "Historical full results and targeted results stay with their original snapshots. No combined score or replacement of prior answers.",
+    "The last change affects references/review.md only. PRD and prompt results are inherited from the preceding snapshot; tool traces show neither loaded the changed file.",
+    "Local status does not imply publication."
+  ],
+  "differential_panel": null,
+  "historical_selection_snapshot": {
+    "path": "evals/release-panel.json",
+    "candidate_ref": "working-tree-v0.41",
+    "baseline_ref": "v0.40.0",
+    "sha256": "5d3857cd3374dd5cdcbcd7c23e43a690f0ad7cf73a085222c5ab6f33bcae3d0c"
+  }
+}
