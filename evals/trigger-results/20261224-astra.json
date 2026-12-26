@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "model": "gpt-6-astra",
+  "reasoning_effort": "medium",
+  "input_bundle_sha256": "e25f830248768274ff379a5413a5ec6ef8d7feae490f14e44cb058eb4829ada9",
+  "original_answer_sha256": "3d20c94e66f6cbcb78fb182fb0a03fbc02257a423e8d3ee1317e2a78de613cfb",
+  "prompt_sha256": "69e90ecf829ff139bef88810329db333e20dcdee03e92210183ee8fbebcc2d4c",
+  "evidence_type": "Description and interface metadata only, 34 unlabeled queries. No skill body, no external tools.",
+  "predictions": [
+    {
+      "id": 1,
+      "should_trigger": true,
+      "reason": "涉及候选需求价值判断与版本优先级取舍。"
+    },
+    {
+      "id": 2,
+      "should_trigger": true,
+      "reason": "显式使用 /idea，判断需求真实性与时机。"
+    },
+    {
+      "id": 3,
+      "should_trigger": true,
+      "reason": "要求项目产品评审、核心路径梳理与下一版机会发现。"
+    },
+    {
+      "id": 4,
+      "should_trigger": true,
+      "reason": "评审 PRD 的影响范围与流程完整性。"
+    },
+    {
+      "id": 5,
+      "should_trigger": true,
+      "reason": "要求收敛版本范围并形成完整 PRD。"
+    },
+    {
+      "id": 6,
+      "should_trigger": true,
+      "reason": "要求实际验收并判断发布条件。"
+    },
+    {
+      "id": 7,
+      "should_trigger": true,
+      "reason": "将 PRD 转为开发计划与进度文档，属于开发承接。"
+    },
+    {
+      "id": 8,
+      "should_trigger": true,
+      "reason": "要求从产品角度判断界面问题根因与本轮取舍。"
+    },
+    {
+      "id": 9,
+      "should_trigger": true,
+      "reason": "要求跨线程恢复产品决策、版本状态与下一步。"
+    },
+    {
+      "id": 10,
+      "should_trigger": true,
+      "reason": "涉及用户场景、失败流程及验收标准的需求定义。"
+    },
+    {
+      "id": 11,
+      "should_trigger": true,
+      "reason": "从用户证据中发现机会并判断需求池准入。"
+    },
+    {
+      "id": 12,
+      "should_trigger": true,
+      "reason": "显式使用 /prompt，生成项目复验交接提示词。"
+    },
+    {
+      "id": 13,
+      "should_trigger": true,
+      "reason": "根据版本进展生成下一步项目执行提示词。"
+    },
+    {
+      "id": 14,
+      "should_trigger": true,
+      "reason": "校准指标口径以支持下一版需求价值判断。"
+    },
+    {
+      "id": 15,
+      "should_trigger": true,
+      "reason": "要求依据验收证据和发布风险判断能否发布。"
+    },
+    {
+      "id": 16,
+      "should_trigger": false,
+      "reason": "仅要求代码缺陷审查，不涉及产品判断。"
+    },
+    {
+      "id": 17,
+      "should_trigger": false,
+      "reason": "仅修复代码并运行测试，明确排除产品范围讨论。"
+    },
+    {
+      "id": 18,
+      "should_trigger": false,
+      "reason": "仅执行数据统计与绘图，没有产品决策目标。"
+    },
+    {
+      "id": 19,
+      "should_trigger": false,
+      "reason": "方案已定，仅进行 React 页面实现。"
+    },
+    {
+      "id": 20,
+      "should_trigger": false,
+      "reason": "仅定位崩溃根因并修复代码。"
+    },
+    {
+      "id": 21,
+      "should_trigger": false,
+      "reason": "属于需求已明确的 CI 配置实现。"
+    },
+    {
+      "id": 22,
+      "should_trigger": false,
+      "reason": "仅翻译文档并保持格式。"
+    },
+    {
+      "id": 23,
+      "should_trigger": false,
+      "reason": "仅逐字转写录音，明确不做产品判断。"
+    },
+    {
+      "id": 24,
+      "should_trigger": false,
+      "reason": "仅进行数据库迁移技术审查与修复方案设计。"
+    },
+    {
+      "id": 25,
+      "should_trigger": false,
+      "reason": "操作与日志读取仅用于定位 bug，不是产品验收。"
+    },
+    {
+      "id": 26,
+      "should_trigger": false,
+      "reason": "设计已确认，仅补齐样式变量与组件实现。"
+    },
+    {
+      "id": 27,
+      "should_trigger": false,
+      "reason": "属于绘图提示词，不是项目交接提示词。"
+    },
+    {
+      "id": 28,
+      "should_trigger": false,
+      "reason": "仅涉及提示词工程优化。"
+    },
+    {
+      "id": 29,
+      "should_trigger": false,
+      "reason": "指标已确认，仅执行数据库查询统计。"
+    },
+    {
+      "id": 30,
+      "should_trigger": false,
+      "reason": "上游方案已批准，仅按开发计划实现功能。"
+    },
+    {
+      "id": 31,
+      "should_trigger": false,
+      "reason": "仅按既定设计进行 CSS 视觉修复。"
+    },
+    {
+      "id": 32,
+      "should_trigger": true,
+      "reason": "涉及目标客户、定位、定价与 GTM 战略决策。"
+    },
+    {
+      "id": 33,
+      "should_trigger": false,
+      "reason": "产品决策已批准，仅实现枚举并补测试。"
+    },
+    {
+      "id": 34,
+      "should_trigger": true,
+      "reason": "需要比较产品结构、形成方案并交付验证原型。"
+    }
+  ]
+}

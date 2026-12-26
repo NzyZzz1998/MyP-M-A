@@ -41,6 +41,8 @@ if ($pool -match '\b0\s*/\s*40\b' -or $pool -notmatch '确认前不是正式门�
 $prd = Read-Source 'references/prd.md'
 if (-not $prd.Contains('不能把建议的校验方式变成必过项')) { throw 'PRD risk inference can bypass approval' }
 foreach ($file in @('templates/prd-template.md', 'templates/prd-team-template.md')) {
-    if (-not (Read-Source $file).Contains('规则来源与确认状态')) { throw "Missing acceptance provenance: $file" }
+    $template = Read-Source $file
+    if (-not $template.Contains('规则来源与确认状态')) { throw "Missing acceptance provenance: $file" }
+    if (-not $template.Contains('未定义、本期不做不等于禁止')) { throw "Missing negative acceptance boundary: $file" }
 }
 Write-Host 'v0.45 consistency self-test passed: showcase 04 -> 05, two identity mutations, idea and PRD boundaries'

@@ -104,6 +104,93 @@ class CollectionTests(unittest.TestCase):
         collection.time_event(dest, "finish")
         return dest, collection.normalize(self.root)
 
+    def test_blind_packet_preserves_context_and_original_materials(self):
+        self.case.update(files=["a.md"], fixture_files={"a.md": "prior"})
+        self.flush()
+        dest, index = self.finished_case()
+        task = collection.read_json(dest / "task.json")
+        (dest / "project/a.md").write_text("later", encoding="utf-8")
+        packet = verdict.blind_packet(dest, index)
+        self.assertEqual(packet["execution_context"], task["execution_context"])
+        self.assertEqual(packet["materials"], {"a.md": "prior"})
+        self.assertEqual(packet["checks"], ["Hidden check"])
+        self.assertEqual(packet["evidence"], {"response.md": "A usable answer"})
+        self.assertNotIn("Hidden check", json.dumps(task))
+        for secret in ("unit:1", task["run_id"], str(self.base), "_controller"):
+            self.assertNotIn(secret, str(packet))
+        (dest / "_controller/before/project/a.md").write_text("edited", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "material"):
+            verdict.blind_packet(dest, index)
+
+    def test_context_is_bound_to_execution_and_review(self):
+        dest, index = self.finished_case()
+        form = verdict.template(dest, index)
+        form["execution_context"] = "Anything allowed"
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verdict.check(dest, index, form)
+        task = collection.read_json(dest / "task.json")
+        self.assertIn("仅交付回复", task.pop("execution_context"))
+        collection.write_json(dest / "task.json", task)
+        with self.assertRaisesRegex(ValueError, "context"):
+            verdict.blind_packet(dest, index)
+        grade = collection.read_json(dest / "_controller/grading.json")
+        grade.pop("execution_context_sha256")
+        collection.write_json(dest / "_controller/grading.json", grade)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verdict.template(dest, index)
+        for name in ("start.json", "execution.json"):
+            receipt = collection.read_json(dest / name)
+            receipt.pop("execution_context_sha256")
+            collection.write_json(dest / name, receipt)
+        self.assertNotIn("execution_context", verdict.template(dest, index))
+        with self.assertRaisesRegex(ValueError, "context"):
+            verdict.blind_packet(dest, index)
+
+    def test_artifact_scope_does_not_prove_delivery(self):
+        self.config["kinds"].append("artifact")
+        self.config["evidence_contract"]["artifact"] = "file"
+        self.config["sources"][0]["default_kind"] = "artifact"
+        self.flush()
+        dest, index = self.finished_case()
+        packet = verdict.blind_packet(dest, index)
+        self.assertIn("outputs/", packet["execution_context"])
+        self.assertTrue(packet["missing_evidence"])
+        collection.checkpoint(dest, 1)
+        self.assertIn("evidence/turn-1/artifact", verdict.blind_packet(dest, index)["missing_evidence"])
+
+    def test_artifact_input_is_not_delivery(self):
+        self.config["kinds"].append("artifact")
+        self.config["evidence_contract"]["artifact"] = "file"
+        self.config["sources"][0]["default_kind"] = "artifact"
+        self.case.update(files=["outputs/source.md"], fixture_files={"outputs/source.md": "input"})
+        self.flush()
+        dest, index = self.finished_case()
+        (dest / "project/outputs/placeholder.md").touch()
+        (dest / "project/outputs/result.html").write_text("<h1>output</h1>", encoding="utf-8")
+        collection.checkpoint(dest, 1)
+        form = verdict.template(dest, index)
+        row = form["items"][0]
+        row.update(status="pass", dimension="evidence", reason="file exists", basis="file",
+                   source="evidence/turn-1/project/outputs/source.md", quote="input")
+        with self.assertRaisesRegex(ValueError, "delivered output"):
+            verdict.check(dest, index, form)
+        row.update(source="evidence/turn-1/project/outputs/result.html", quote="output")
+        self.assertEqual(verdict.check(dest, index, form)["counts"]["pass"], 1)
+
+    def test_artifact_does_not_hide_input_loss_or_empty_output(self):
+        self.config["kinds"].append("artifact")
+        self.config["evidence_contract"]["artifact"] = "file"
+        self.config["sources"][0]["default_kind"] = "artifact"
+        self.case.update(files=["outputs/source.md"], fixture_files={"outputs/source.md": "input"})
+        self.flush()
+        dest, index = self.finished_case()
+        (dest / "project/outputs/source.md").write_text("changed")
+        (dest / "project/outputs/empty.md").touch()
+        collection.checkpoint(dest, 1)
+        packet = verdict.blind_packet(dest, index)
+        self.assertIn("evidence/turn-1/artifact", packet["missing_evidence"])
+        self.assertIn("evidence/turn-1/original:outputs/source.md", packet["missing_evidence"])
+
     def test_verdict_requires_full_coverage_without_averaging(self):
         self.case["expectations"] = ["a", "b", "c", "d"]
         self.flush()
@@ -185,6 +272,9 @@ class CollectionTests(unittest.TestCase):
             "calls": [{"call_id":"1","name":"read","arguments":"argument"}],
             "results": [{"call_id":"1","payload":"body","truncated":False}]})
         collection.capture_receipts(dest, 1, export)
+        packet = verdict.blind_packet(dest, index)
+        self.assertNotIn("argument", str(packet["evidence"]))
+        self.assertEqual(packet["evidence"]["evidence/turn-1/tool-receipts/source.json#1"], "body")
         form = verdict.template(dest, index)
         for row, basis, name in zip(form["items"], ["file", "result"], ["project/a.md", "tool-receipts/source.json#1"]):
             row.update(status="pass", basis=basis, reason="Matching body", dimension="evidence",
@@ -273,6 +363,7 @@ class CollectionTests(unittest.TestCase):
         collection.write_json(self.root / "evals/unit-evals.json", [{"query": "Question", "should_trigger": False}])
         task = collection.prepare(self.root, "unit:1", self.base / "run")
         self.assertNotIn("should_trigger", task)
+        self.assertNotIn("execution_context", task)
         first = collection.normalize(self.root)["cases"][0]
         self.assertEqual(first["checks_count"], 1)
         self.assertNotIn("checks_sha256", task)

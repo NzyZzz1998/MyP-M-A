@@ -1,38 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="788" viewBox="0 0 720 788" role="img" aria-labelledby="title desc">
   <title id="title">MyP-M-A · 中文产品经理 Skill</title>
   <desc id="desc">在聊天中选择一个入口：mypm /review 评审现状，mypm /idea 判断价值，mypm /prd 编写需求，mypm /acceptance 验收交付。任何阶段都可用 mypm /prompt 生成交接词。</desc>
-  <rect x="1" y="1" width="718" height="786" rx="16" fill="#F5FAF6" stroke="#C7DFD3" stroke-width="2"/>
-  <path fill="#092F2A" d="M0 174V16Q0 0 16 0H704Q720 0 720 16V174Z"/>
+  <rect x="1" y="1" width="718" height="786" rx="16" fill="#F5FAFB" stroke="#C8DDE5" stroke-width="2"/>
+  <path fill="#103449" d="M0 174V16Q0 0 16 0H704Q720 0 720 16V174Z"/>
   <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-    <g transform="translate(42 27) scale(0.77)"><path fill="#9BF2C8" d="M9 0H44L70 26V80Q70 88 62 88H9Q0 88 0 79V9Q0 0 9 0Z"/><path fill="#4C9F83" d="M44 0V18Q44 26 52 26H70Z"/><path fill="none" stroke="#092F2A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M16 23h13M16 38h36M17 59l11 11 25-23"/></g>
+    <g transform="translate(42 27) scale(0.77)"><path fill="#A6E9EA" d="M9 0H44L70 26V80Q70 88 62 88H9Q0 88 0 79V9Q0 0 9 0Z"/><path fill="#408896" d="M44 0V18Q44 26 52 26H70Z"/><path fill="none" stroke="#103449" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M16 23h13M16 38h36M17 59l11 11 25-23"/></g>
     <text x="113" y="81" font-size="62" font-weight="700" fill="#F8FFFB" text-anchor="start">MyP-M-A</text>
-    <text x="678" y="72" font-size="26" font-weight="600" fill="#9BF2C8" text-anchor="end">中文产品经理 Skill</text>
-    <text x="42" y="143" font-size="30" font-weight="600" fill="#F8FFFB" text-anchor="start">评审需求，写 PRD，验收交付</text>
+    <text x="678" y="72" font-size="26" font-weight="600" fill="#A6E9EA" text-anchor="end">中文产品经理 Skill</text>
+    <text x="42" y="143" font-size="30" font-weight="600" fill="#F8FFFB" text-anchor="start">试写需求，核对交付</text>
     <path stroke="#F9C26D" stroke-width="6" d="M42 174h80"/>
-    <text x="678" y="142" text-anchor="end" font-size="26" font-weight="650" fill="#F9C26D">v0.45 候选版</text>
-    <path transform="translate(41 214) scale(1.6)" d="M16 16l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M8 11l2 2 4-4" stroke="#00654E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <text x="101" y="223" font-size="32" font-weight="700" fill="#102F29">评审现状</text>
-    <text x="101" y="265" font-size="25" font-weight="500" fill="#39564F">哪里有问题？</text>
-    <text x="410" y="243" font-size="29" font-weight="650" fill="#00654E">mypm /review</text>
+    <text x="678" y="142" text-anchor="end" font-size="26" font-weight="650" fill="#F9C26D">v0.45.0 预览版</text>
+    <path transform="translate(41 214) scale(1.6)" d="M16 16l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M8 11l2 2 4-4" stroke="#125D79" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <text x="101" y="223" font-size="32" font-weight="700" fill="#163748">评审现状</text>
+    <text x="101" y="265" font-size="25" font-weight="500" fill="#3F5864">找出规则冲突</text>
+    <text x="410" y="243" font-size="29" font-weight="650" fill="#125D79">mypm /review</text>
     <path d="M40 294h640" stroke="#CDDFD7" stroke-width="2"/>
-    <path transform="translate(41 334) scale(1.6)" d="M9 18h6 M10 22h4 M9 15c0-2-4-2-4-7a7 7 0 0 1 14 0c0 5-4 5-4 7 M12 15v-5" stroke="#00654E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <text x="101" y="343" font-size="32" font-weight="700" fill="#102F29">判断价值</text>
-    <text x="101" y="385" font-size="25" font-weight="500" fill="#39564F">现在值得做吗？</text>
-    <text x="410" y="363" font-size="29" font-weight="650" fill="#00654E">mypm /idea</text>
+    <path transform="translate(41 334) scale(1.6)" d="M9 18h6 M10 22h4 M9 15c0-2-4-2-4-7a7 7 0 0 1 14 0c0 5-4 5-4 7 M12 15v-5" stroke="#125D79" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <text x="101" y="343" font-size="32" font-weight="700" fill="#163748">判断价值</text>
+    <text x="101" y="385" font-size="25" font-weight="500" fill="#3F5864">权衡投入时机</text>
+    <text x="410" y="363" font-size="29" font-weight="650" fill="#125D79">mypm /idea</text>
     <path d="M40 414h640" stroke="#CDDFD7" stroke-width="2"/>
-    <path transform="translate(41 454) scale(1.6)" d="M5 2h9l5 5v15H5z M13 2v6h6 M9 13h6 M9 17h4" stroke="#00654E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <text x="101" y="463" font-size="32" font-weight="700" fill="#102F29">撰写 PRD</text>
-    <text x="101" y="505" font-size="25" font-weight="500" fill="#39564F">产品该怎么做？</text>
-    <text x="410" y="483" font-size="29" font-weight="650" fill="#00654E">mypm /prd</text>
+    <path transform="translate(41 454) scale(1.6)" d="M5 2h9l5 5v15H5z M13 2v6h6 M9 13h6 M9 17h4" stroke="#125D79" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <text x="101" y="463" font-size="32" font-weight="700" fill="#163748">撰写 PRD</text>
+    <text x="101" y="505" font-size="25" font-weight="500" fill="#3F5864">写清排队规则</text>
+    <text x="410" y="483" font-size="29" font-weight="650" fill="#125D79">mypm /prd</text>
     <path d="M40 534h640" stroke="#CDDFD7" stroke-width="2"/>
-    <path transform="translate(41 574) scale(1.6)" d="M8 4H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3 M8 2h8v5H8z M8 14l3 3 5-6" stroke="#00654E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <text x="101" y="583" font-size="32" font-weight="700" fill="#102F29">验收交付</text>
-    <text x="101" y="625" font-size="25" font-weight="500" fill="#39564F">交付达标了吗？</text>
-    <text x="410" y="603" font-size="29" font-weight="650" fill="#00654E">mypm /acceptance</text>
+    <path transform="translate(41 574) scale(1.6)" d="M8 4H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3 M8 2h8v5H8z M8 14l3 3 5-6" stroke="#125D79" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <text x="101" y="583" font-size="32" font-weight="700" fill="#163748">验收交付</text>
+    <text x="101" y="625" font-size="25" font-weight="500" fill="#3F5864">核对运行上限</text>
+    <text x="410" y="603" font-size="29" font-weight="650" fill="#125D79">mypm /acceptance</text>
     <path fill="#FFF0D5" d="M1 654h718v117q0 16-16 16H17Q1 787 1 771Z"/>
     <path transform="translate(41 694) scale(1.6)" d="M3 18v-3a8 8 0 0 1 8-8h2V2l9 9-9 9v-5h-2c-4 0-6 1-8 5z" stroke="#855003" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <text x="101" y="703" font-size="32" font-weight="700" fill="#102F29">生成交接词</text>
-    <text x="101" y="745" font-size="25" font-weight="500" fill="#39564F">随时交给下一轮</text>
+    <text x="101" y="703" font-size="32" font-weight="700" fill="#163748">生成交接词</text>
+    <text x="101" y="745" font-size="25" font-weight="500" fill="#3F5864">随时交给下一轮</text>
     <text x="410" y="723" font-size="29" font-weight="650" fill="#855003">mypm /prompt</text>
   </g>
 </svg>

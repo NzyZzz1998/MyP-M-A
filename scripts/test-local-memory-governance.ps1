@@ -49,6 +49,12 @@ foreach ($mutation in $mutations) {
     try { Assert-LocalLifecycle $mutation.skill $mutation.local } catch { $rejected = $true }
     if (-not $rejected) { throw 'Missed local lifecycle mutation' }
 }
+$memory = Get-Content -LiteralPath (Join-Path $root 'references/memory-integration.md') -Raw -Encoding UTF8
+if ($memory -notmatch '单次授权[^。]+不进入长期摘要、待写清单或示例' -or
+    $memory -match '\[user-decision\][^。]*决定、授权或取舍' -or
+    $memory -notmatch 'Skill 规则、版本和路径不能充当用户项目的变更记录') {
+    throw 'Project memory must not inherit session consent or Skill metadata'
+}
 $panel = Get-Content -LiteralPath (Join-Path $root 'evals/local-memory-consent-cases.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if (@($panel.cases).Count -ne 6 -or @($panel.cases.id | Sort-Object -Unique).Count -ne 6) { throw 'Memory supplemental panel identity drift' }
 foreach ($case in $panel.cases) {

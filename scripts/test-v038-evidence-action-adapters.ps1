@@ -64,7 +64,9 @@ $capabilities = Read-Utf8 'capabilities/registry.json' | ConvertFrom-Json
 
 $versionMatch = [regex]::Match($skill, 'version:\s*"(?<version>\d+\.\d+\.\d+)"')
 Assert-True -Condition ($versionMatch.Success -and [version]$versionMatch.Groups['version'].Value -ge [version]'0.38.0') -Message 'SKILL.md version must preserve v0.38 behavior or later'
-Assert-ContainsAll -Text $idea -Label 'Evidence-to-action contract' -Values @('evidence-action-minimal-contract', '负责人角色', '可检查产物', '确认前不是正式门禁', '回写位置不可省略', '证据区之后只能用', '禁止重列数字或用自然语言改写同一事实', '正文不得超过 1200 字', '不删结论、证据边界或行动合同')
+Assert-ContainsAll -Text $idea -Label 'Evidence-to-action contract' -Values @('evidence-action-minimal-contract', '负责人角色', '可检查产物', '确认前不是正式门禁', '回写位置不可省略', '证据区之后只能用', '禁止重列数字或用自然语言改写同一事实')
+Assert-True -Condition ($idea -match '明确要求精炼[^。\r\n]*(?:不得超过 1200 字|控制在 1200 字内)') -Message 'Explicit concise requests need the 1200-character boundary'
+Assert-True -Condition ($idea -match '(?:不删|保留)结论、证据边界(?:或行动合同|、必要分支和行动合同)') -Message 'Compression must preserve conclusions, evidence boundaries and actions'
 Assert-ContainsAll -Text $prompt -Label 'Handoff gate contract' -Values @('handoff-no-new-gates', '不得把可选的分支、HEAD、dirty', '新增为硬门禁')
 Assert-ContainsAll -Text $acceptance -Label 'Acceptance identity contract' -Values @('产物验收优先', '不得因材料未要求的字段缺失而新增硬门禁')
 Assert-True -Condition (Test-AdapterEnvelope $adapter) -Message 'Enterprise adapter envelope is incomplete'

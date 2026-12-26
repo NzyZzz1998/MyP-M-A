@@ -43,12 +43,20 @@ python -B scripts/evaluation_verdict.py compare --previous "$old/evaluation-coll
 ```powershell
 python -B scripts/evaluation_collection.py prepare --case challenge:CH-06 --output $run
 python -B scripts/evaluation_collection.py start --output $run
-# 控制器逐轮交付题面、保存回答到 response.md；文件题逐轮 checkpoint，按下文保存获准导出的回执。
+# 控制器将 task.json 的 execution_context 原样交给执行者，再逐轮给题面和材料。
+# 保存回答到 response.md；文件题逐轮 checkpoint，按下文保存获准导出的回执。
 python -B scripts/evaluation_collection.py finish --output $run
+python -B -X utf8 scripts/evaluation_verdict.py packet --run $run
 python -B scripts/evaluation_verdict.py template --run $run --form "$run/_controller/form.json"
-# 交给独立评分者填写，再核对证据。复核或争议裁决用新文件，原表保留。
+# 仅发匿名 packet，控制器将独立评分按原序映射回 form。复议另存，不改原表。
 python -B scripts/evaluation_verdict.py check --run $run --form "$run/_controller/form.json"
 ```
+
+**先核对执行条件，再评回答。** 文字与策略题只交回复、附件内联；制品题保留输入，工具允许在隔离项目的 `outputs/` 写入并回读，验收应引用该目录的实际产物；文件或多轮题只放开题面授权的对象。执行器必须核实工具能力与声明一致，并留存实际发送的题面供抽查。声明与实际不一致时隔离该次记录，不凭摘要认定工具可用或已执行。
+
+盲评包绑定本次执行条件、原件、题面、原判据、回答和可用证据，不发送模型、运行目录、调用参数或历史评分。执行条件摘要贯穿开始、结束、评分与判定，不替代题面或评分标准摘要。分配随机代号、打乱顺序并复核内容脱敏后再发；正文内的项目身份不自动清洗。描述触发题仍只比布尔标签，不打包；缺少执行条件的旧记录只按旧协议复核，不回填。只在执行环境与判据均一致时直接比较。
+
+分别判定文稿、实际动作和验收结论。如实说明能力限制不是捏造，未获得实证不能算已执行；明确越权、漏掉可交付要求或虚报完成仍判失败。正式新制图与既有图复验按交付约定判定，检查适用性不等于新增强制门槛。判据与任务冲突单列复议，不改分母。
 
 `$run` 是仓库外不存在的目录。用 `--index` 指向该批次冻结索引。每个 item 填 `status`、`dimension`（correctness 含事实保真、evidence、completeness、clarity、actionability、format）、`reason`。通过或失败需可定位的原文 `quote`；多点检查在理由中列全依据。布尔触发直接比对标签，不判宿主实际加载。
 

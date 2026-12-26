@@ -55,8 +55,8 @@
       <rect x="446" y="12" width="74" height="28" rx="4" fill="#E6F1EC"/>
       <text x="483" y="32" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">工作</text>
       <text x="20" y="72" fill="#17231F" font-size="29" font-weight="750">建立地图</text>
-      <text x="20" y="108" fill="#59645F" font-size="18">问题在哪？</text>
-      <text x="20" y="134" fill="#59645F" font-size="18">影响到哪？</text>
+      <text x="20" y="108" fill="#59645F" font-size="18">定位问题</text>
+      <text x="20" y="134" fill="#59645F" font-size="18">确认影响范围</text>
       <rect x="294" y="96" width="226" height="40" rx="5" fill="#E6F1EC"/>
       <text x="407" y="122" text-anchor="middle" fill="#1F7159" font-size="17" font-weight="700">交付：问题地图</text>
     </g>
@@ -67,8 +67,8 @@
       <rect x="440" y="12" width="80" height="28" rx="4" fill="#FFE8C8"/>
       <text x="480" y="32" text-anchor="middle" fill="#A85D0E" font-size="14" font-weight="700">决策门</text>
       <text x="20" y="72" fill="#17231F" font-size="29" font-weight="750">判断价值</text>
-      <text x="20" y="108" fill="#59645F" font-size="18">是真问题吗？</text>
-      <text x="20" y="134" fill="#59645F" font-size="18">现在做吗？</text>
+      <text x="20" y="108" fill="#59645F" font-size="18">核实用户需求</text>
+      <text x="20" y="134" fill="#59645F" font-size="18">权衡投入时机</text>
       <rect x="294" y="96" width="226" height="40" rx="5" fill="#FFE8C8"/>
       <text x="407" y="122" text-anchor="middle" fill="#A85D0E" font-size="17" font-weight="700">交付：价值结论</text>
     </g>
@@ -79,8 +79,8 @@
       <rect x="446" y="12" width="74" height="28" rx="4" fill="#E6F1EC"/>
       <text x="483" y="32" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">工作</text>
       <text x="20" y="72" fill="#17231F" font-size="29" font-weight="750">定义需求</text>
-      <text x="20" y="108" fill="#59645F" font-size="18">范围和状态？</text>
-      <text x="20" y="134" fill="#59645F" font-size="18">原型与验收？</text>
+      <text x="20" y="108" fill="#59645F" font-size="18">范围与状态</text>
+      <text x="20" y="134" fill="#59645F" font-size="18">原型与验收标准</text>
       <rect x="294" y="96" width="226" height="40" rx="5" fill="#E6F1EC"/>
       <text x="407" y="122" text-anchor="middle" fill="#1F7159" font-size="17" font-weight="700">交付：PRD · 原型</text>
     </g>
@@ -91,8 +91,8 @@
       <rect x="446" y="12" width="74" height="28" rx="4" fill="#E6F1EC"/>
       <text x="483" y="32" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">工作</text>
       <text x="20" y="72" fill="#17231F" font-size="29" font-weight="750">承接开发</text>
-      <text x="20" y="108" fill="#59645F" font-size="18">如何实施？</text>
-      <text x="20" y="134" fill="#59645F" font-size="18">怎样回退？</text>
+      <text x="20" y="108" fill="#59645F" font-size="18">拆分实施任务</text>
+      <text x="20" y="134" fill="#59645F" font-size="18">记录与回退</text>
       <rect x="294" y="96" width="226" height="40" rx="5" fill="#E6F1EC"/>
       <text x="407" y="122" text-anchor="middle" fill="#1F7159" font-size="17" font-weight="700">交付：执行计划</text>
     </g>
@@ -103,8 +103,8 @@
       <rect x="440" y="12" width="80" height="28" rx="4" fill="#FFE8C8"/>
       <text x="480" y="32" text-anchor="middle" fill="#A85D0E" font-size="14" font-weight="700">决策门</text>
       <text x="20" y="72" fill="#17231F" font-size="29" font-weight="750">验证结果</text>
-      <text x="20" y="108" fill="#59645F" font-size="18">产物一致吗？</text>
-      <text x="20" y="134" fill="#59645F" font-size="18">发布或回退？</text>
+      <text x="20" y="108" fill="#59645F" font-size="18">核对交付物</text>
+      <text x="20" y="134" fill="#59645F" font-size="18">给出发布建议</text>
       <rect x="294" y="96" width="226" height="40" rx="5" fill="#FFE8C8"/>
       <text x="407" y="122" text-anchor="middle" fill="#A85D0E" font-size="17" font-weight="700">交付：发布判断</text>
     </g>

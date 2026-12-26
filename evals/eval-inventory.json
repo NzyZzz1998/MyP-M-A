@@ -6,11 +6,11 @@
   "generated_from": [
     {
       "path": "evals/evals.json",
-      "sha256": "aacd75941c8d4c8dbe1da648eed97de1f26b98c914f5561803f97dda9a876679"
+      "sha256": "9857bbc8913c989975ff79eae7d257a5356ea74c26464942561b8c423afee33b"
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "940fde929bdcdbc46813bb2f8bd26dcc28cd064ecb3adf83e5263f4d153d8d80"
+      "sha256": "1e5a942cccbc6802fba435d44262ef94ac1218d7a963c343cef19d8fe6848ef3"
     },
     {
       "path": "evals/trigger-evals.json",

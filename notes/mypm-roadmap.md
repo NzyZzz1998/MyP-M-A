@@ -14,7 +14,7 @@ MyP-M-A 是面向团队协作与 Vibe Coding 的通用中文产品经理助理�
 
 团队 PRD 默认交评审与协作角色承接。受托工程承接是内部阶段，不新增入口；计划、进度、开发日志与实际实施各按授权处理。
 
-当前阶段判断：**v0.45.0 Candidate，test 回归候选已冻结，正式回归未启动**。运行材料与题库取自 [6b054cc](https://github.com/NzyZzz1998/MyP-M-A/commit/6b054cc35827e4ae9a95b2a3b687efa91d17cd3f)，见[产品与工程质量](v0.45-product-engineering.md)。稳定集待评测 / 883，挑战集待评测 / 376。
+当前阶段判断：**v0.45.0 预览版（`v0.45.0-preview`）**。第十次修订完成四组全量回归，[原始结果](../README.md#本版验证)对应本标签。正式版见 [v0.45.0](https://github.com/NzyZzz1998/MyP-M-A/tree/v0.45.0)。
 <!-- project-status: version=0.45.0; state=candidate -->
 
 ### 稳定基线 v0.44.0

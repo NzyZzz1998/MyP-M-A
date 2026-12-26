@@ -28,7 +28,7 @@ try {
             '输出四项闭包清单并逐项标 `已提供 / 缺失 / 不适用`',
             '每行在通过标准中引用既有要求的 ID 或来源',
             '新增建议另列，确认前不进入必关缺口或发布前置',
-            '把既有行为展开为可观察检查不需要另设确认门禁',
+            '核对本次目标文件即可', '能打开属额外建议，明确要求可读才必验',
             '负向验证只证明合同禁止的动作未发生',
             '只有本轮需补证的要求包含异常路径时',
             '**严重但待核实风险**', '**已证实阻塞**'
@@ -51,6 +51,10 @@ try {
         Write-Host "PASS: acceptance instruction/template text guard $($guard.path)"
     }
     $stablePanel = Get-Content -LiteralPath (Join-Path $root 'evals/evals.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $case108 = @($stablePanel.evals | Where-Object { [int]$_.id -eq 108 })[0]
+    if (($case108.expectations -join '') -notmatch '完整可评审 PRD.*未决分支及原型门禁单列') {
+        throw 'Stable 108 must test both full PRD delivery and independent development readiness'
+    }
     $case61 = @($stablePanel.evals | Where-Object { [int]$_.id -eq 61 })[0]
     $case81 = @($stablePanel.evals | Where-Object { [int]$_.id -eq 81 })[0]
     if ([string]$case61.expected_output -notmatch '超限体验' -or [string]$case61.expected_output -notmatch '不应编造物理存储') { throw 'Stable 61 product-semantic async rubric drift' }

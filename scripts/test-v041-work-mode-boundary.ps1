@@ -35,7 +35,7 @@ $maintenance = Read-Utf8 'evals/v042-maintenance-evals.json' | ConvertFrom-Json
 $currentVersion = [regex]::Match($skill, '(?m)^\s+version:\s+"([^"]+)"').Groups[1].Value
 Assert-True ($currentVersion -in @('0.41.0', '0.42.0', '0.43.0', '0.44.0', '0.45.0')) 'v0.41 historical self-test supports versions 0.41.0 through 0.45.0'
 Assert-True ($skill.Contains('delivery_mode=auto') -and $skill.Contains('team_pm') -and $skill.Contains('vibe_coding')) 'Mode router is incomplete'
-Assert-True ($skill.Contains('组织协作或意图不明解析为 `team_pm`')) 'Ambiguous mode must default to team_pm'
+Assert-True ($skill -match '(?:组织协作或意图不明解析为|协作或不明用) `team_pm`') 'Ambiguous mode must default to team_pm'
 
 $anchors = @(
     'work-mode-resolution',

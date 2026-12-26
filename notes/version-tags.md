@@ -34,6 +34,7 @@
 | `v0.42.0` | `15d65a9` | Stable 快照 | GPT-6 Astra 专项优化；四模型全量记录及 B-01 已知缺陷随版保留，维护者接受风险晋升 |
 | `v0.43.0` | `v0.43.0^{commit}` | Stable 快照 | 2026-10-19 发布；c0ab8cb 的后续状态提交，包含正式 README、路由、可选 Memory/日志和已接受风险 |
 | `v0.44.0` | `e6715c2` | Stable 快照 | [维护记录](v0.44-field-maintenance.md)；v0.45 候选的稳定回退基线 |
+| `v0.45.0-preview` | `v0.45.0-preview^{commit}` | 预览快照 | [四组原始结果](../README.md#本版验证)；不跟随 `test` 变动 |
 
 ## 历史资料索引
 

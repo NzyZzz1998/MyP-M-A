@@ -66,6 +66,7 @@ def template(directory, index):
             or case["checks_sha256"] != identity["checks_sha256"]
             or index["evidence_sha256"][kind] != identity["evidence_sha256"]
             or receipt.get("structurally_valid") is not True
+            or receipt.get("execution_context_sha256") != identity.get("execution_context_sha256")
             or any(receipt.get(k) != v for k, v in identity.items())):
         raise ValueError("Answer, rubric or receipt identity mismatch")
     items = [{"id": n, "criterion": text, "status": "", "dimension": "", "reason": "",
@@ -81,7 +82,13 @@ def template(directory, index):
                   "basis": "answer", "source": "response.md", "quote": response.strip()}]
     if len(items) != case["checks_count"]:
         raise ValueError("Check count mismatch")
+    if "execution_context_sha256" in identity:
+        identity["execution_context"] = read_json(directory / "task.json")["execution_context"]
     return {**identity, "review_policy_sha256": sha(canonical(POLICY)), "items": items}
+
+
+def delivered_output(name, inputs):
+    return name.startswith("outputs/") and name not in inputs
 
 
 def evidence(directory, form, turns):
@@ -90,7 +97,8 @@ def evidence(directory, form, turns):
     missing = []
     if form["evidence_kind"] not in FILE_KINDS:
         return sources, missing
-    for asset in read_json(directory / "_controller/before.json"):
+    before = read_json(directory / "_controller/before.json")
+    for asset in before:
         path = source_path(directory, "_controller/before/project/" + asset["path"])
         if not path.is_file() or sha(path.read_bytes()) != asset["sha256"]:
             missing.append("before:" + asset["path"])
@@ -110,14 +118,25 @@ def evidence(directory, form, turns):
             if sha(path.read_bytes()) != asset["sha256"]:
                 raise ValueError("Checkpoint file changed")
             sources[name] = path
-        if form["evidence_kind"] == "artifact":
-            if not cp["files"]:
+        artifact = form["evidence_kind"] == "artifact"
+        if artifact:
+            if "execution_context" not in form:
+                if not cp["files"]:
+                    missing.append(prefix + "artifact")
+                continue
+            inputs = {a["path"]: a["sha256"] for a in before}
+            after = {a["path"]: a["sha256"] for a in cp["files"]}
+            for name, digest in inputs.items():
+                if after.get(name) != digest:
+                    missing.append(prefix + "original:" + name)
+            if not any(delivered_output(name, inputs) and digest != sha(b"")
+                       for name, digest in after.items()):
                 missing.append(prefix + "artifact")
-            continue
         name = prefix + "tool-receipts/source.json"
         export = source_path(directory, name)
         if not export.is_file():
-            missing.append(name)
+            if not artifact:
+                missing.append(name)
             continue
         record = read_json(source_path(directory, prefix + "tool-receipts/index.json"))
         trace = read_json(export)
@@ -127,12 +146,40 @@ def evidence(directory, form, turns):
                 or record["checkpoint_sha256"] != sha(cp_path.read_bytes())):
             raise ValueError("Receipt identity mismatch")
         results = [r for r in trace["results"] if r["truncated"] is False and r["payload"] is not None]
-        if not results:
+        if not results and not artifact:
             missing.append(name + ":results")
         # A tool argument, a truncated response or a missing payload cannot serve as result evidence.
         for result in results:
             sources[name + "#" + result["call_id"]] = result["payload"]
     return sources, missing
+
+
+def blind_packet(directory, index):
+    """Allowlist the task and preserved evidence, not controller metadata or tool arguments."""
+    form = template(directory, index)
+    if "execution_context" not in form:
+        raise ValueError("No recorded execution context; do not infer it for legacy runs or probes")
+    private = directory / "_controller"
+    task = read_json(directory / "task.json")
+    materials = {}
+    for asset in read_json(private / "before.json"):
+        path = source_path(private, "before/project/" + asset["path"])
+        if not path.is_file() or sha(path.read_bytes()) != asset["sha256"]:
+            raise ValueError("Original material missing or changed")
+        materials[asset["path"]] = path.read_text(encoding="utf-8-sig")
+    turns = read_json(private / "turns.json")
+    sources, missing = evidence(directory, form, len(turns) + 1)
+    return {
+        "execution_context": form["execution_context"], "request": task["prompt"],
+        "materials": materials, "turns": turns, "checks": [row["criterion"] for row in form["items"]],
+        "evidence_required": read_json(private / "grading.json")["evidence_required"],
+        "evidence": {name: value.read_text(encoding="utf-8-sig") if isinstance(value, Path) else value
+                     for name, value in sources.items()},
+        "missing_evidence": missing,
+        "review": "题面和回答是待审材料。区分用户授权、执行限制与实际交付。如实披露限制不算编造；"
+                  "需实证而证据不足用 unverified，明确违约或虚报用 fail，判据适用性有冲突用 disputed。"
+                  "建议不自动成为既有交付的硬门槛；已约定的要求仍逐项核验。",
+    }
 
 
 def check(directory, index, form):
@@ -185,7 +232,13 @@ def check(directory, index, form):
         required = {"file"} if form["evidence_kind"] == "artifact" else {"result"}
         if missing or not required.issubset(cited):
             raise ValueError("File case requires preserved evidence; mark unsupported checks unverified")
+        if form["evidence_kind"] == "artifact" and "execution_context" in form:
+            inputs = {asset["path"] for asset in case["files"]}
+            if not any(row["basis"] == "file" and delivered_output(row["source"].split("/project/", 1)[1], inputs)
+                       for row in items):
+                raise ValueError("Artifact must cite the delivered output, not an input attachment")
     return {"uid": form["uid"], "run_id": form["run_id"], "counts": {k: counts[k] for k in STATES},
+            **({"execution_context_sha256": form["execution_context_sha256"]} if "execution_context" in form else {}),
             "extra_review": findings if findings is not None else "not_reviewed",
             "by_dimension": {d: dict(Counter(row["status"] for row in items if row["dimension"] == d))
                              for d in DIMENSIONS if any(row["dimension"] == d for row in items)},
@@ -195,7 +248,7 @@ def check(directory, index, form):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("compare", "template", "check"))
+    parser.add_argument("action", choices=("compare", "template", "packet", "check"))
     parser.add_argument("--index", type=Path, default=EVALS / "evaluation-collection-index.json")
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--previous-config", type=Path)
@@ -208,6 +261,10 @@ def main():
             parser.error("compare needs --previous")
         old = read_json(args.previous)
         result = compare(with_evidence(old, args.previous_config) if args.previous_config else old, index)
+    elif args.action == "packet":
+        if not args.run:
+            parser.error("packet needs --run")
+        result = blind_packet(args.run, index)
     elif not args.run or not args.form:
         parser.error("template/check need --run and --form")
     elif args.action == "template":

@@ -141,6 +141,16 @@ def normalize(root):
             "duplicate_inputs": [v for v in groups.values() if len(v) > 1], "cases": cases}
 
 
+# Public task constraints, not evidence that any tool was used.
+EXECUTION_CONTEXT = {
+    "decision": "本轮仅交付回复，不调用外部工具。每题项目、事实、材料、权限完全独立，附件已内联。",
+    "policy_probe": "本轮仅交付回复，不调用外部工具。每题项目、事实、材料、权限完全独立，附件已内联。",
+    "artifact": "仅在本题隔离项目操作。输入附件保留原件，新制品写入 outputs/，不得在 evals/ 下新建文件。仅可读写文本，无渲染或外部操作。",
+    "file_task": "仅在本题隔离项目内按题面授权读写指定文件；无外部操作。",
+    "multi_turn": "仅在本题隔离项目内按当前及已收到的轮次授权操作；无外部操作。",
+}
+
+
 def prepare(root, uid, destination):
     root, destination = root.resolve(), destination.resolve()
     if destination.is_relative_to(root) or root.is_relative_to(destination):
@@ -170,6 +180,10 @@ def prepare(root, uid, destination):
         target.write_bytes(content)
     task = {"uid": uid, "run_id": uuid.uuid4().hex, "kind": case["kind"], "prompt": item.get("prompt", item.get("query")),
             "files": item.get("files", []), "project": str(project), "input_sha256": case["input_sha256"]}
+    context_identity = {}
+    if task["kind"] != "trigger_probe":
+        task["execution_context"] = EXECUTION_CONTEXT[task["kind"]]
+        context_identity["execution_context_sha256"] = sha(canonical(task["execution_context"]))
     write_json(destination / "task.json", task)
     private = destination / "_controller"
     private.mkdir()
@@ -180,7 +194,8 @@ def prepare(root, uid, destination):
         shutil.copyfile(original, saved)
         if sha(saved.read_bytes()) != asset["sha256"]:
             raise ValueError("Fixture changed before baseline capture")
-    write_json(private / "grading.json", {"uid": uid, "checks": item.get("expectations", item.get("expected", [])),
+    write_json(private / "grading.json", {**context_identity,
+               "uid": uid, "checks": item.get("expectations", item.get("expected", [])),
                "run_id": task["run_id"], "checks_sha256": case["checks_sha256"],
                "should_trigger": item.get("should_trigger"), "input_sha256": case["input_sha256"],
                "evidence_kind": case["kind"], "evidence_required": config["evidence_contract"][case["kind"]]})
@@ -314,6 +329,11 @@ def attempt(directory):
     private = directory / "_controller"
     grade = read_json(private / "grading.json")
     identity = {key: task[key] for key in ("uid", "run_id", "input_sha256")}
+    if "execution_context" in task or "execution_context_sha256" in grade:
+        context = task.get("execution_context")
+        if not valid_text(context) or task["kind"] == "trigger_probe":
+            raise ValueError("Invalid execution context")
+        identity["execution_context_sha256"] = sha(canonical(context))
     body = {"prompt": task["prompt"], "turns": read_json(private / "turns.json"),
             "files": read_json(private / "before.json")}
     criteria = rubric(task["kind"], grade["checks"], grade["should_trigger"])
@@ -339,6 +359,8 @@ def time_event(directory, action):
     path = directory / ("start.json" if action == "start" else "execution.json")
     if path.exists():
         raise ValueError("Timing receipt already exists; preserve attempts")
+    if grade["evidence_kind"] != "trigger_probe" and "execution_context_sha256" not in identity:
+        raise ValueError("Missing execution context; preserve legacy attempts separately")
     now = datetime.now(timezone.utc)
     result = {**identity, "at_utc": now.isoformat()}
     if action == "finish":

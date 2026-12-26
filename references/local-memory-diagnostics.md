@@ -88,7 +88,7 @@ Codex 需要用户审核并信任 hook 定义，配置落盘不等于执行成�
 
 事件载荷使用 `event_id`、`task_id`、`attempt_id`、`event_type`、`origin`、`outcome`、`category`，按需补 `entry`、`delivery_mode`、`source_refs`；只填脚本支持的枚举，不猜字段。正常入口事件可用 `origin=agent_reported`、`outcome=unknown`、`category=none`；阶段结果用实际 `passed/partial/failed/pending`。有已落盘证据时 source_refs 填相对路径及实际 SHA-256，无来源时留空，不先制造文档。stage 和事件枚举见适配器源码；记忆载荷与事件载荷必须分开。
 
-- 输入仅接受白名单字段与分类；不接受正文、任意 metadata、原始工具参数或返回值。任务/事件 ID 入库前哈希化；来源引用限当前仓库且校验哈希。
+- 实际载荷及示例只用白名单字段与分类；项目标识由配置注入，不自填项目名。回执和解释在载荷外，缺必要标识只报未写入及缺口；不接受正文、任意 metadata、原始工具参数或返回值。任务/事件 ID 入库前哈希化；来源引用限当前仓库且校验哈希。
 - 区分 `agent_reported`、`user_reported`、`agent_inferred`；`host_observed`、`tool_verified` 保留给适配器实际观测，不允许普通 event 调用冒充。
 - model、effort、duration 不可得时保持 null。不猜 Token、费用、满意度和正确率；明确用户认可才属于用户反馈。
 - `synthetic=true` 的测试事件不进入真实使用汇总。按入口、模型、强度、来源、事件类别和结果分组，显示任务分母，不生成统一质量分。

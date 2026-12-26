@@ -15,7 +15,7 @@
   <rect x="1" y="1" width="1198" height="558" fill="none" stroke="#D8CEBC" stroke-width="2"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="40" y="52" fill="#17231F" font-size="31" font-weight="750">从输入到发布判断，形成产品闭环</text>
+    <text x="40" y="52" fill="#17231F" font-size="31" font-weight="750">从项目材料到发布判断</text>
     <text x="40" y="82" fill="#68736E" font-size="18">五个阶段共享事实源；交付模式只改变职责与技术深度。</text>
 
     <g transform="translate(822 34)">
@@ -61,8 +61,8 @@
       <rect x="116" y="12" width="44" height="24" rx="4" fill="#E6F1EC"/>
       <text x="138" y="29" text-anchor="middle" fill="#1F7159" font-size="12" font-weight="700">工作</text>
       <text x="16" y="66" fill="#17231F" font-size="24" font-weight="750">建立地图</text>
-      <text x="16" y="100" fill="#59645F" font-size="15">问题在哪里？</text>
-      <text x="16" y="126" fill="#59645F" font-size="15">影响延伸到哪？</text>
+      <text x="16" y="100" fill="#59645F" font-size="15">定位问题</text>
+      <text x="16" y="126" fill="#59645F" font-size="15">确认影响范围</text>
       <rect x="14" y="160" width="148" height="34" rx="4" fill="#E6F1EC"/>
       <text x="88" y="183" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">交付：问题地图</text>
     </g>
@@ -74,8 +74,8 @@
       <rect x="110" y="12" width="50" height="24" rx="4" fill="#FFE8C8"/>
       <text x="135" y="29" text-anchor="middle" fill="#A85D0E" font-size="12" font-weight="700">决策门</text>
       <text x="16" y="66" fill="#17231F" font-size="24" font-weight="750">判断价值</text>
-      <text x="16" y="100" fill="#59645F" font-size="15">是真问题吗？</text>
-      <text x="16" y="126" fill="#59645F" font-size="15">现在值得做吗？</text>
+      <text x="16" y="100" fill="#59645F" font-size="15">核实用户需求</text>
+      <text x="16" y="126" fill="#59645F" font-size="15">权衡投入时机</text>
       <rect x="14" y="160" width="148" height="34" rx="4" fill="#FFE8C8"/>
       <text x="88" y="183" text-anchor="middle" fill="#A85D0E" font-size="14" font-weight="700">交付：价值结论</text>
     </g>
@@ -88,7 +88,7 @@
       <text x="138" y="29" text-anchor="middle" fill="#1F7159" font-size="12" font-weight="700">工作</text>
       <text x="16" y="66" fill="#17231F" font-size="24" font-weight="750">定义需求</text>
       <text x="16" y="100" fill="#59645F" font-size="15">范围与状态</text>
-      <text x="16" y="126" fill="#59645F" font-size="15">原型与验收合同</text>
+      <text x="16" y="126" fill="#59645F" font-size="15">原型与验收标准</text>
       <rect x="14" y="160" width="148" height="34" rx="4" fill="#E6F1EC"/>
       <text x="88" y="183" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">交付：PRD · 原型</text>
     </g>
@@ -100,8 +100,8 @@
       <rect x="116" y="12" width="44" height="24" rx="4" fill="#E6F1EC"/>
       <text x="138" y="29" text-anchor="middle" fill="#1F7159" font-size="12" font-weight="700">工作</text>
       <text x="16" y="66" fill="#17231F" font-size="24" font-weight="750">承接开发</text>
-      <text x="16" y="100" fill="#59645F" font-size="15">如何实施？</text>
-      <text x="16" y="126" fill="#59645F" font-size="15">怎样记录与回退？</text>
+      <text x="16" y="100" fill="#59645F" font-size="15">拆分实施任务</text>
+      <text x="16" y="126" fill="#59645F" font-size="15">记录与回退</text>
       <rect x="14" y="160" width="148" height="34" rx="4" fill="#E6F1EC"/>
       <text x="88" y="183" text-anchor="middle" fill="#1F7159" font-size="14" font-weight="700">交付：执行计划</text>
     </g>
@@ -113,8 +113,8 @@
       <rect x="110" y="12" width="50" height="24" rx="4" fill="#FFE8C8"/>
       <text x="135" y="29" text-anchor="middle" fill="#A85D0E" font-size="12" font-weight="700">决策门</text>
       <text x="16" y="66" fill="#17231F" font-size="24" font-weight="750">验证结果</text>
-      <text x="16" y="100" fill="#59645F" font-size="15">产物是否一致？</text>
-      <text x="16" y="126" fill="#59645F" font-size="15">能发布或需回退？</text>
+      <text x="16" y="100" fill="#59645F" font-size="15">核对交付物</text>
+      <text x="16" y="126" fill="#59645F" font-size="15">给出发布建议</text>
       <rect x="14" y="160" width="148" height="34" rx="4" fill="#FFE8C8"/>
       <text x="88" y="183" text-anchor="middle" fill="#A85D0E" font-size="14" font-weight="700">交付：发布判断</text>
     </g>
