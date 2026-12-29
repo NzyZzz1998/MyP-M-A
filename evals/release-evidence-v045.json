@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "skill_version": "0.45.0",
+  "kind": "release-evidence-index",
+  "release_state": "remote-synced",
+  "publication": {
+    "date": "2026-12-26",
+    "branch": "main",
+    "release_content_commit": "68d10f8e73ca88f339b05160e1ce7bf771626f6b",
+    "tag": "v0.45.0",
+    "preview_branch": "test",
+    "preview_commit": "35581329fa680e5e7362b663d602fb796aa4fb17",
+    "preview_tag": "v0.45.0-preview",
+    "github_release_created": false
+  },
+  "decision": "notes/v0.45-product-engineering.md",
+  "decision_date": "2026-12-26",
+  "maintainer_decision": "stable-with-known-risks",
+  "technical_verdict": "partial-pass",
+  "known_risks_source": "notes/skill-improvement-backlog.md",
+  "previous_release": {
+    "skill_version": "0.44.0",
+    "index": "evals/release-evidence-v044.json",
+    "sha256": "17efbcce31379a1657d230e3433386b77dd3b5c6c4bb8f3fccb2ede315142ba9"
+  },
+  "closure_base": {
+    "branch": "test",
+    "commit": "5c20ad860064020f1a96b7045f5b3cd051a3de4a"
+  },
+  "behavior_evidence": {
+    "mode": "full-with-historical-regrade-and-supplement",
+    "revision": "R13",
+    "configurations": {
+      "gpt-6.2-sol": [
+        "medium"
+      ],
+      "gpt-6.3-astra": [
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    "runtime_snapshot_sha256": "c9a2cb52cb385a7b7cca587ac27b26f94c8ec0bcea2fd616c844acd13d2266a1",
+    "collection_index_sha256": "8da9f27c6535c74292896d63ec564a5298a41581906ad0e3505258b421fd4928",
+    "full_rerun_on_final_snapshot": true,
+    "raw_evidence_availability": "maintainer-local-not-bundled",
+    "summaries": [
+      "notes/evaluation-history.md",
+      "notes/v0.45-product-engineering.md"
+    ],
+    "runs": [
+      {
+        "run_id": "mypm-v044-r10-r13-full-20261226",
+        "mode": "four-configurations",
+        "valid_tasks": 1012,
+        "preset_all_pass": 841,
+        "failed": 110,
+        "missing_evidence": 28,
+        "disputed": 33,
+        "additional_failures": 98,
+        "additional_failures_among_preset_pass": 82,
+        "transfer_tasks_excluded": 8,
+        "baselines": [
+          {
+            "version": "v0.44.0",
+            "regraded": 996,
+            "new": 16,
+            "preset_all_pass": 778
+          },
+          {
+            "version": "v0.45.0 R10",
+            "regraded": 996,
+            "new": 16,
+            "preset_all_pass": 820
+          }
+        ],
+        "manifest": "manifest.json",
+        "manifest_sha256": "fbf6fc2087901e7c7a091bae1e32483cc838ab2bf16205bf50edb8ccbc1971e7",
+        "summary": "analysis/summary.json",
+        "sha256": "a758ca39e02b00990cd2eb9f591ab6512515e2c2c5d563dc20853d5e6368f607",
+        "lineage": "analysis/lineage.json",
+        "lineage_sha256": "ea5c2c6e3bbaa49e7cbfa0d9e5b52c4eb550edbf3d96a4bd8e1fb256f34795f3"
+      }
+    ]
+  },
+  "inheritance_boundary": [
+    "R13 has new answers for all 253 formal tasks in four configurations. Baseline regrades do not replace historical scores.",
+    "The two transfer tasks and nine integration checks are outside the formal comparison. Additional failures overlap preset results.",
+    "The decision applies to the frozen working tree, not the base commit. Local status does not imply publication."
+  ],
+  "differential_panel": null,
+  "historical_selection_snapshot": {
+    "path": "evals/release-panel.json",
+    "candidate_ref": "working-tree-v0.41",
+    "baseline_ref": "v0.40.0",
+    "sha256": "5d3857cd3374dd5cdcbcd7c23e43a690f0ad7cf73a085222c5ab6f33bcae3d0c"
+  }
+}

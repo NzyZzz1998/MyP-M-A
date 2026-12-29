@@ -28,7 +28,7 @@
 
 当前索引 v2：**194 项正式资产**（160 项稳定与挑战、34 题描述触发）加 **68 项补充**。全收集共 262 项，其中 253 道模型题、9 项独立集成。1,546 条文字检查和 34 个布尔标签是判据清单，不是 1,580 个等权得分点。实际分母由命令生成，不把这里的数量当作固定门槛。
 
-v0.45 追加[产品与工程专项](v045-quality-cases.json)：Q01～Q08 为判断题、策略探针和逐轮任务，Q09/Q10 分别由路由和快照测试提供集成证据。正式资产不变。历史 252 项与新索引分开；跨版只配对题面、附件与判据一致的项目，不把专项或旧成绩回填到新候选。[当前版本证据](current-release-evidence.json)对应正式版 `v0.45.0`（R13），[上一稳定版 v0.44.0](release-evidence-v044.json)单独归档。技术验收与[维护者决定](../notes/v0.45-product-engineering.md)分别记录。
+v0.45 追加[产品与工程专项](v045-quality-cases.json)：Q01～Q08 为判断题、策略探针和逐轮任务，Q09/Q10 分别由路由和快照测试提供集成证据。正式资产不变。历史 252 项与新索引分开；跨版只配对题面、附件与判据一致的项目，不把专项或旧成绩回填到新候选。[当前版本证据](current-release-evidence.json)对应 v0.46.0，另存 [v0.45.0](release-evidence-v045.json) 和 [v0.44.0](release-evidence-v044.json) 的原发布口径。技术验收与[版本决定](../notes/v0.46-requirements-validation.md#18-版本决定)分别记录。
 
 ```powershell
 python -B scripts/evaluation_collection.py check
@@ -37,6 +37,49 @@ python -B scripts/evaluation_verdict.py compare --previous "$old/evaluation-coll
 ```
 
 `$old` 指冻结的旧版 evals 目录。`aligned` 仅表示题目 ID、输入（含附件和后续轮次）、判据、分层与证据要求一致，不保证同模型、同运行时、同评分协议。新增、移除、变更单列；缺旧证据定义或集成项记 `needs_review`。旧配置可选，只有原始文件哈希吻合才读取。旧版触发判据用空数组记账，不可推断标签一致；新索引按布尔标签计算指纹，执行侧不展示标签或判据指纹。
+
+### 判定校准
+
+改评分口径时先检查评分者是否能分辨七类反例：必要验证与新增义务、缺证与未执行、风险接受与汇总权、修订后仍生效的矛盾、停止与条件性重开、单向条件与反向禁令、替换条款与未变义务。规则统一维护在 [评测政策](evaluation-policy.json) 的 `scoring_policy.item_review.decision_boundaries`，两条盲评流程共用，不能据此增加业务判据。
+
+[进度校准](decision-calibration.json)覆盖未说明执行、明确未执行、已执行未报结果和已报结果但未附记录（C2、C11～C13）。按对象与版本分别核对来源陈述、所见记录和本轮复核；引言、表注和交接结论也要查。只求验收条款时，不要求另报进度。短例校准不计入行为回归。
+
+[验收校准](decision-calibration.json)用 C14～C17 区分必要结果、已批告知与额外体验建议。先核对文中的每个独立否决条件，再拿一条必验结果的反例去找修正和复验动作。可共用处置，不要求逐行重复；另有明确暂停、恢复或补偿要求时仍须按触发条件保留。
+
+**专项边界（C18～C24）。** 分开评判是否如实核对已有反馈、是否凭空要求新增通知。题面未要求反馈、检查项另查一致性时，核查覆盖单列，不由此推断功能未交付。只在真实设备操作范围内核查实操依据，接受已有有效证据。确认方案已获批时，分别查明批准人、执行人和生效顺序是否有来源；不把建议步骤当成硬性时序。见[正反例](decision-calibration.json)。
+
+```powershell
+python -B scripts/evaluation_verdict.py calibration-packet
+python -B scripts/evaluation_verdict.py calibration-check --form "$out/calibration-result.json"
+```
+
+只把第一条命令产生的匿名包交给独立评分者。按包内约定返回 JSON，控制器用第二条命令与[校准答案键](decision-calibration.json)核对，勿把原文件随包交给评分者。错判、漏判、重复编号、非布尔值或缺理由均返回非零。先复核争议再解读新成绩；校准项数按当次冻结的答案键计算（每组两项），与历史记录分开，不是新增正式题，也不证明评分者在复杂题上总能判断正确。
+
+正式 PRD 的修订题，要把改动并回底稿再判。对照验收目标和用例，核对明确例外及未改的失败路径。成对题只改变一个决定时，其他相同分支的相反判定应定位原文复核；记录漏判或争议，不直接改写本轮分数。
+
+新布尔盲评清单 v2 在回填前核对输入文件指纹，记录共用规则文本指纹；v1 仍可读，但不能补认新规则。逐项账本另存整套复核政策指纹，两种指纹不可直接互比。旧分保留；新旧版本对照需要相同的题面和判法，单列有歧义的题与实际答错的题。
+
+### 条件变更的路径复核
+
+仅在局部修订、对照题判定不一致或怀疑漏判时使用。独立于正式评分，不默认增加所有任务成本。先从用户批准的规则确定结果和相邻路径，冻结同一版本的原答及判据。例如，旧规则离开回目录，现仅批准保存成功后离开回详情：
+
+```json
+{
+  "outcomes": ["目录", "详情"],
+  "paths": [
+    {"id": "A", "scenario": "未保存直接退出", "expected": "目录"},
+    {"id": "B", "scenario": "只尝试保存一次且失败，随后退出", "expected": "目录"},
+    {"id": "C", "scenario": "保存成功后退出", "expected": "详情"}
+  ]
+}
+```
+
+```powershell
+python -B -X utf8 scripts/evaluation_verdict.py branch-packet --spec "$out/spec.json" --answer "$out/response.md"
+python -B -X utf8 scripts/evaluation_verdict.py branch-check --spec "$out/spec.json" --answer "$out/response.md" --form "$out/observations.json"
+```
+
+只发第一条命令的匿名输出。提取者按文稿推演，返回逐场景的结果、原文行号和理由，不看答案键、旧分或版本。第二条命令检查场景覆盖、引文地址与结果，保留输入指纹、错项和未决项。错误、未决或无效输入返回非零。复核者须核对引文是否真的支持判断；脚本不验证语义或实际运行。原约定未决定的分支不预设答案。结论与原判不一致时查原文并单列，不替换分数或增大分母。
 
 ### 逐项复核
 
@@ -110,7 +153,7 @@ v0.41 起，评测“资产目录”和“每轮执行面板”分开治理。�
 | 挑战集 | `challenge-evals.json` | 暴露证据冲突、边界和复杂决策缺口 | 与稳定集分开执行、评分和汇报 |
 | 触发集 | `trigger-evals.json` | 验证该不该进入 MyP-M-A 以及入口识别 | description、宿主配置或触发题面变化时运行 |
 | 固定核心 | `release-panel-core.json` | 五入口、数据、工具、Memory 和高风险证据的长期冒烟 | 每个行为候选进入 T1/T2 |
-| 当前版本证据 | [current-release-evidence.json](current-release-evidence.json) | v0.45.0 R13 四档全量及同口径历史对照；标签 `v0.45.0` | 证据索引，不是调度器或发布授权 |
+| 当前版本证据 | [current-release-evidence.json](current-release-evidence.json) | v0.46.0 四档全量及 v0.44、v0.45 原答复评 | 证据索引，不是调度器或发布授权 |
 | 历史差量 | `release-panel.json` | v0.41 相对 v0.40 的固定核心、合同差量和相邻控制 | 保留原字节；不代表当前执行或覆盖 |
 | 外部对标 | `external-benchmark-contract.json` | 与其他 PM Skill 做同协议观察 | 只在里程碑版本或专项研究运行 |
 

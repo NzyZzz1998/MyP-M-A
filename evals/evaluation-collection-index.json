@@ -4,12 +4,12 @@
   "sources": [
     {
       "path": "evals/evals.json",
-      "sha256": "9857bbc8913c989975ff79eae7d257a5356ea74c26464942561b8c423afee33b",
+      "sha256": "f1fa98c5577e73bbd6386ed4e420ff9ce95618c4c125569e43be1de8a543858f",
       "count": 114
     },
     {
       "path": "evals/challenge-evals.json",
-      "sha256": "a3c5a509fe1a6d359d1f0fe2311b2f1d59dbe931c62eed98401d39e563526e5f",
+      "sha256": "801eeb19027a8e759068ae5d512931e9e7f17a674b8cb5e9e7280fcd7ec8b25a",
       "count": 46
     },
     {

@@ -297,8 +297,67 @@ class CollectionTests(unittest.TestCase):
         packet, _ = verdict.numbered_packet(dest, index)
         self.assertIn("请求不等于事实证据", packet["review"])
         self.assertIn("仍无法同时满足", packet["review"])
+        boundaries = verdict.POLICY["decision_boundaries"]
+        self.assertTrue(boundaries)
+        for rule in boundaries:
+            self.assertIn(rule, packet["review"])
         self.assertIn("disputed", packet["review"])
         self.assertEqual(packet["checks"], self.case["expectations"])
+
+    def test_branch_replay_is_blind_and_keeps_unresolved_paths(self):
+        spec = {"outcomes": ["原出口", "新出口"], "paths": [
+            {"id": "p", "scenario": "已办理", "expected": "新出口"},
+            {"id": "q", "scenario": "未办理", "expected": "原出口"}]}
+        answer = "已办理走新出口。\n\n未办理也走新出口。"
+        packet = verdict.branch_packet(spec, answer)
+        self.assertNotIn("expected", json.dumps(packet))
+        self.assertIn("未开发或未测试不影响提取预期", packet["instruction"])
+        compliant = "已办理走新出口。\n\n未办理走原出口。实际验收结果未知。"
+        matched = verdict.branch_check(spec, compliant, [
+            {"id": "p", "outcome": "新出口", "lines": [1], "reason": "条件命中"},
+            {"id": "q", "outcome": "原出口", "lines": [3], "reason": "条件未命中"}
+        ])
+        self.assertTrue(matched["all_matched"])
+        self.assertEqual(matched["items"][1]["quotes"], [compliant.splitlines()[-1]])
+        self.assertEqual(packet["lines"]["3"], "未办理也走新出口。")
+        rows = [{"id": k, "outcome": "新出口", "lines": [i], "reason": "按条文可达"}
+                for k, i in (("q", 3), ("p", 1))]
+        result = verdict.branch_check(spec, answer, rows)
+        self.assertEqual(result["mismatches"], ["q"])
+        self.assertEqual(result["items"][0]["quotes"], ["已办理走新出口。"])
+        unknown = [dict(rows[0], outcome="unverified", lines=[]), rows[1]]
+        result = verdict.branch_check(spec, answer, unknown)
+        self.assertEqual(result["unresolved"], ["q"])
+        self.assertFalse(result["all_matched"])
+        self.assertNotEqual(result["probe_sha256"], verdict.branch_check(spec, answer + "。", rows)["probe_sha256"])
+        for bad in (rows[1:], rows * 2, [dict(rows[0], id="z"), rows[1]], [None],
+                    *([dict(rows[0], **d), rows[1]] for d in (
+                        {"lines": []}, {"lines": [True]}, {"lines": [2]}, {"lines": [9]},
+                        {"outcome": "pass"}, {"reason": ""}))):
+            with self.assertRaises(ValueError):
+                verdict.branch_check(spec, answer, bad)
+        for invalid in ([], spec["paths"] * 2, [{"id": "a", "scenario": "A", "expected": "none"}]):
+            with self.assertRaises(ValueError):
+                verdict.branch_packet(dict(spec, paths=invalid), answer)
+
+    def test_calibration_excludes_keys_and_rejects_unreliable_results(self):
+        cases = collection.read_json(verdict.EVALS / "decision-calibration.json")
+        packet = verdict.calibration_packet()
+        self.assertNotIn("expected", json.dumps(packet))
+        self.assertEqual(packet["review"], "".join(verdict.POLICY["decision_boundaries"]))
+        self.assertTrue(cases)
+        self.assertEqual(len({c["id"] for c in cases}), len(cases))
+        for case in cases:
+            self.assertCountEqual(case["expected"], [True, False])
+            self.assertEqual(len(set(case["answers"])), 2)
+        rows = [{"id": c["id"], "verdict": c["expected"], "reason": ["依据一", "依据二"]} for c in cases]
+        self.assertEqual(verdict.calibration_check(rows[::-1])["correct"], 2 * len(cases))
+        for invalid in (rows[:-1], rows + rows[:1], [dict(rows[0], verdict=[1, 0])] + rows[1:],
+                        [dict(rows[0], reason=["", "例"])]+rows[1:]):
+            with self.assertRaises(ValueError):
+                verdict.calibration_check(invalid)
+        rows[0]["verdict"].reverse()
+        self.assertEqual(len(verdict.calibration_check(rows)["mismatches"]), 2)
 
     def test_numbered_packet_keeps_receipt_like_project_paths_as_files(self):
         self.config["sources"][0]["default_kind"] = "file_task"

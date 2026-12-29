@@ -76,6 +76,8 @@ try {
     Assert-Equal -Actual (@($batchManifest.batches).Count) -Expected 2 -Message 'batch count'
 
     $mappingById = @{}
+    $policy = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot '..\evals\evaluation-policy.json') | ConvertFrom-Json
+    $guidance = $policy.scoring_policy.item_review.decision_boundaries -join ''
     foreach ($map in @($mapping.items)) { $mappingById[[string]$map.blind_id] = $map }
     foreach ($batch in @($batchManifest.batches)) {
         $inputPath = Join-Path $batchRoot ([string]$batch.input)
@@ -84,6 +86,7 @@ try {
             throw 'blind grading input leaked private mapping fields'
         }
         $input = $inputText | ConvertFrom-Json
+        if (-not $guidance -or -not $input.instruction.Contains($guidance)) { throw 'Missing shared decision boundaries' }
         $results = [System.Collections.Generic.List[object]]::new()
         foreach ($item in @($input.items)) {
             $map = $mappingById[[string]$item.blind_id]
@@ -115,6 +118,17 @@ try {
     $firstInputPath = Join-Path $batchRoot ([string]$firstBatch.input)
     $firstOutputPath = Join-Path $batchRoot ([string]$firstBatch.expected_output)
     $firstInput = Get-Content -LiteralPath $firstInputPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $savedInput = [IO.File]::ReadAllBytes($firstInputPath)
+    $tamperRejected = $false
+    try {
+        [IO.File]::AppendAllText($firstInputPath, ' ', $utf8)
+        & $batchScript -Action Apply -Workspace $workspace -AllowIncomplete
+    } catch {
+        $tamperRejected = $_.Exception.Message -like 'Grading input changed:*'
+    } finally {
+        [IO.File]::WriteAllBytes($firstInputPath, $savedInput)
+    }
+    Assert-Equal -Actual $tamperRejected -Expected $true -Message 'frozen blind input'
     $tamperedOutput = Get-Content -LiteralPath $firstOutputPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $tamperedOutput.results[0].expectations[0].text = 'tampered criterion'
     Write-JsonFile -Path $firstOutputPath -Value $tamperedOutput
@@ -129,6 +143,8 @@ try {
     Write-JsonFile -Path $firstOutputPath -Value $tamperedOutput
 
     & $batchScript -Action Apply -Workspace $workspace
+    $firstGrade = Get-Content -LiteralPath (Join-Path $mapping.items[0].run_directory 'grading.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-Equal -Actual $firstGrade.decision_boundaries_sha256 -Expected $batchManifest.decision_boundaries_sha256 -Message 'grading policy identity'
     & $regressionScript -Action Validate -Workspace $workspace
 
     $report = Get-Content -LiteralPath (Join-Path $workspace 'validation-report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -143,6 +159,16 @@ try {
     Assert-Equal -Actual (@($report.runs | Where-Object { $_.execution_status -eq 'unknown' -and $_.valid_return_basis -eq 'legacy-artifacts-status-unknown' }).Count) -Expected 4 -Message 'legacy status must remain unknown'
     Assert-Equal $report.paired_summary.baseline_median_duration_ms $null 'missing timing has no median'
     Assert-Equal @($report.summary[0].duration_by_basis).Count 0 'missing timing has no groups'
+
+    $legacy = $batchManifest | Select-Object -Property * -ExcludeProperty decision_boundaries_sha256
+    $legacy.schema_version = 1
+    $legacy.batches = @($legacy.batches | Select-Object -Property * -ExcludeProperty input_sha256)
+    $manifestPath = Join-Path $batchRoot 'manifest.json'
+    Write-JsonFile -Path $manifestPath -Value $legacy
+    & $batchScript -Action Apply -Workspace $workspace -Overwrite
+    $legacyGrade = Get-Content -LiteralPath (Join-Path $mapping.items[0].run_directory 'grading.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-Equal $legacyGrade.decision_boundaries_sha256 $null 'legacy grading has no policy attribution'
+    Write-JsonFile -Path $manifestPath -Value $batchManifest
 
     $runPaths = @($iteration.eval_directories | ForEach-Object {
         $directoryName = $_

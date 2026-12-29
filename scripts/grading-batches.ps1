@@ -73,6 +73,9 @@ function Resolve-WorkspaceContext {
 }
 
 function Invoke-Prepare {
+    $policy = Read-JsonFile -Path (Join-Path $PSScriptRoot '..\evals\evaluation-policy.json')
+    $boundaries = $policy.scoring_policy.item_review.decision_boundaries -join ''
+    if ([string]::IsNullOrWhiteSpace($boundaries)) { throw 'Missing decision boundaries.' }
     $context = Resolve-WorkspaceContext
     $workspacePath = $context.workspace
     $iteration = $context.iteration
@@ -167,7 +170,7 @@ function Invoke-Prepare {
         $outputName = "$batchName-output.json"
         Write-JsonFile -Value ([ordered]@{
             schema_version = 1
-            instruction = '逐条独立评分。只能依据请求、附件、预期说明、检查项和回答判断；不得推断执行模型或配置。每个检查项必须保持原文、给出布尔 passed 和中文 evidence。'
+            instruction = '逐条独立评分。只能依据请求、附件、预期说明、检查项和回答判断；不得推断执行模型或配置。每个检查项必须保持原文、给出布尔 passed 和中文 evidence。' + $boundaries
             output_contract = [ordered]@{
                 results = @([ordered]@{
                     blind_id = '原样返回 blind_id'
@@ -179,14 +182,16 @@ function Invoke-Prepare {
         $batchEntries.Add([ordered]@{
             name = $batchName
             input = $inputName
+            input_sha256 = (Get-FileHash -LiteralPath (Join-Path $outputPath $inputName) -Algorithm SHA256).Hash
             expected_output = $outputName
             item_count = $batchItems.Count
         })
     }
 
     Write-JsonFile -Value ([ordered]@{
-        schema_version = 1
+        schema_version = 2
         prepared_at_utc = [DateTime]::UtcNow.ToString('o')
+        decision_boundaries_sha256 = Get-StableHash -Value $boundaries
         workspace = $workspacePath
         batch_size = $BatchSize
         item_count = $mappingItems.Count
@@ -212,6 +217,19 @@ function Invoke-Apply {
         throw 'Grading batch manifest or private mapping is missing. Run -Action Prepare first.'
     }
     $batchManifest = Read-JsonFile -Path $manifestPath
+    if ($batchManifest.schema_version -notin @(1, 2)) { throw 'Unknown grading manifest version.' }
+    $boundaryHash = $null
+    if ($batchManifest.schema_version -eq 2) {
+        if ($batchManifest.decision_boundaries_sha256 -notmatch '^[a-f0-9]{64}$') { throw 'Missing grading policy identity.' }
+        $boundaryHash = $batchManifest.decision_boundaries_sha256
+        foreach ($batch in @($batchManifest.batches)) {
+            if ($batch.input -notmatch '^batch-[0-9]+-input\.json$') { throw 'Invalid grading input name.' }
+            $inputPath = Join-Path $outputPath ([string]$batch.input)
+            if ((Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash -ne $batch.input_sha256) {
+                throw "Grading input changed: $($batch.input)"
+            }
+        }
+    }
     $mapping = Read-JsonFile -Path $mappingPath
     $mappingById = @{}
     foreach ($item in @($mapping.items)) {
@@ -294,6 +312,7 @@ function Invoke-Apply {
             path = $gradingPath
             value = [ordered]@{
                 blind_id = $blindId
+                decision_boundaries_sha256 = $boundaryHash
                 expectations = @($normalized)
                 summary = [ordered]@{ passed = $passed; failed = $normalized.Count - $passed; total = $normalized.Count }
             }
