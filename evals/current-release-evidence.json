@@ -2,10 +2,11 @@
   "schema_version": 1,
   "skill_version": "0.46.0",
   "kind": "release-evidence-index",
-  "release_state": "local-committed",
+  "release_state": "remote-synced",
   "publication": {
     "date": "2026-12-29",
     "branch": "main",
+    "release_content_commit": "71a8ea40327c4cf2c0945077336ae60648c112ed",
     "tag": null,
     "github_release_created": false
   },
