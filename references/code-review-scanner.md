@@ -1,6 +1,6 @@
 # 代码评审扫描层
 
-本文件用于 `/review` 的 implementation 主通路或辅助通路。OpenCodeReview（OCR）或等价工具仅提供范围、规则和候选 finding。MyP-M-A 负责主审，按需求独立核验、定级与分流，研发可补证但不替代本次判断。
+本文件用于 `/review` 的 implementation 主通路或辅助通路。OpenCodeReview（OCR）或等价工具只负责选择代码范围、加载语言规则和生成候选 finding；MyP-M-A 仍负责对象身份、需求语境、证据闭环、严重度和最终分流。
 
 <!-- contract:code-review-scanner-purpose -->
 <!-- contract:code-review-scanner-privacy -->
@@ -80,12 +80,7 @@ ocr review --from <base> --to <head> --audience agent --format json `
 
 ### 6. 统一输出，不复制两套报告
 
-主报告的核心是主审核证，工具覆盖另列。没有仓库时给出同样具体的核验计划，明确未实测：
-
-| 待核行为 | 输入从哪来，经过哪些调用 | 实际保护及旁路 | 相关已有测试、定向复现与预期 | 需求影响与主审结论 |
-| --- | --- | --- | --- | --- |
-
-只对真实线索填表或等价短句。不得把“由研发核实”或“做回归”当成核证。注明 `OCR independent`、`OCR delegation`、code-review 轴或其他来源。双审保留原报告，核证、去重并解释分歧。不把降级工具输出列为结案前提。
+对用户给一份主报告，注明 `OCR independent`、`OCR delegation`、code-review 轴或其他来源。无论走本地、双审还是降级，先说明主审会用哪些现有测试和最小复现核证，再按下表注明工具覆盖。缺仓库只能写计划时也保留这两部分。不要把已降级不用的工具输出列为结案前提。双审保留原报告，核证、去重并解释分歧：
 
 | 能力/模式 | 评审范围 | reviewed/skipped/failed | 发现去重 | 限制/降级 |
 | --- | --- | --- | --- | --- |
