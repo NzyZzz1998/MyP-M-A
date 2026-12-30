@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "skill_version": "0.46.0",
+  "kind": "release-evidence-index",
+  "release_state": "remote-synced",
+  "publication": {
+    "date": "2026-12-29",
+    "branch": "main",
+    "release_content_commit": "71a8ea40327c4cf2c0945077336ae60648c112ed",
+    "tag": null,
+    "github_release_created": false
+  },
+  "decision": "notes/v0.46-requirements-validation.md",
+  "decision_date": "2026-12-29",
+  "maintainer_decision": "stable-with-known-risks",
+  "technical_verdict": "partial-pass",
+  "known_risks_source": "notes/skill-improvement-backlog.md",
+  "previous_release": {
+    "skill_version": "0.45.0",
+    "index": "evals/release-evidence-v045.json",
+    "sha256": "8b1a4515c129923ce9065226d5ddee51efa9814288abfd76cf6672e073e90efa"
+  },
+  "closure_base": {
+    "branch": "main",
+    "commit": "56126eb7fbe1d88cb0f925c4f2b6c275a0fd8a51"
+  },
+  "behavior_evidence": {
+    "mode": "full-with-historical-regrade",
+    "revision": "11c",
+    "configurations": {
+      "gpt-6.2-sol": [
+        "medium"
+      ],
+      "gpt-6.3-astra": [
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    "runtime_snapshot_sha256": "889f16563119223d58587b98cc83964eb7708ab147caee30563fb10cb3621a4d",
+    "collection_index_sha256": "063c5554693850a104a94eea390dc84a9a313f571ad1170d0a503b54a50ae22f",
+    "full_rerun_on_final_snapshot": true,
+    "raw_evidence_availability": "maintainer-local-not-bundled",
+    "summaries": [
+      "notes/evaluation-history.md",
+      "notes/v0.46-requirements-validation.md"
+    ],
+    "runs": [
+      {
+        "run_id": "mypm-v046-full-smhu-20261229",
+        "mode": "four-configurations",
+        "valid_tasks": 1012,
+        "preset_all_pass": 846,
+        "failed": 108,
+        "missing_evidence": 26,
+        "disputed": 32,
+        "additional_failures": 142,
+        "additional_failures_among_preset_pass": 111,
+        "baselines": [
+          {
+            "version": "v0.44.0",
+            "preset_all_pass": 783,
+            "valid_tasks": 1012
+          },
+          {
+            "version": "v0.45.0",
+            "preset_all_pass": 835,
+            "valid_tasks": 1012
+          }
+        ]
+      }
+    ]
+  }
+}

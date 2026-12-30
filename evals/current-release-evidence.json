@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "skill_version": "0.46.0",
+  "skill_version": "0.47.0",
   "kind": "release-evidence-index",
-  "release_state": "remote-synced",
+  "release_state": "local-committed",
   "publication": {
-    "date": "2026-12-29",
+    "date": "2026-12-31",
     "branch": "main",
-    "release_content_commit": "71a8ea40327c4cf2c0945077336ae60648c112ed",
+    "release_content_commit": null,
     "tag": null,
     "github_release_created": false
   },
-  "decision": "notes/v0.46-requirements-validation.md",
-  "decision_date": "2026-12-29",
+  "decision": "notes/v0.47-stable-decision.md",
+  "decision_date": "2026-12-31",
   "maintainer_decision": "stable-with-known-risks",
   "technical_verdict": "partial-pass",
   "known_risks_source": "notes/skill-improvement-backlog.md",
   "previous_release": {
-    "skill_version": "0.45.0",
-    "index": "evals/release-evidence-v045.json",
-    "sha256": "8b1a4515c129923ce9065226d5ddee51efa9814288abfd76cf6672e073e90efa"
+    "skill_version": "0.46.0",
+    "index": "evals/release-evidence-v046.json",
+    "sha256": "712218588c9a91e79625acbd2402bec799171af49585c930423d92638373c6a3"
   },
   "closure_base": {
     "branch": "main",
-    "commit": "56126eb7fbe1d88cb0f925c4f2b6c275a0fd8a51"
+    "commit": "6c0a78a2535ac7c2dd71d4cdf538b72565213b4c"
   },
   "behavior_evidence": {
-    "mode": "full-with-historical-regrade",
-    "revision": "11c",
+    "mode": "full-with-historical-comparison",
+    "revision": "R10",
     "configurations": {
       "gpt-6.2-sol": [
         "medium"
@@ -37,34 +37,39 @@
         "ultra"
       ]
     },
-    "runtime_snapshot_sha256": "889f16563119223d58587b98cc83964eb7708ab147caee30563fb10cb3621a4d",
-    "collection_index_sha256": "063c5554693850a104a94eea390dc84a9a313f571ad1170d0a503b54a50ae22f",
+    "runtime_snapshot_sha256": "419f2e567fc330f638a4d538144a4e02047b1c3db27a94a653de3f1469062e14",
+    "collection_index_sha256": "d2742fbcc338dbba00accea78965262e5973cc67f6b0f4b3453162d0824eb502",
     "full_rerun_on_final_snapshot": true,
     "raw_evidence_availability": "maintainer-local-not-bundled",
     "summaries": [
       "notes/evaluation-history.md",
-      "notes/v0.46-requirements-validation.md"
+      "notes/v0.47-stable-decision.md"
     ],
     "runs": [
       {
-        "run_id": "mypm-v046-full-smhu-20261229",
+        "run_id": "mypm-v047-r10-full-smhu-20261231",
         "mode": "four-configurations",
         "valid_tasks": 1012,
-        "preset_all_pass": 846,
-        "failed": 108,
-        "missing_evidence": 26,
-        "disputed": 32,
-        "additional_failures": 142,
-        "additional_failures_among_preset_pass": 111,
+        "preset_all_pass": 856,
+        "failed": 103,
+        "missing_evidence": 27,
+        "disputed": 26,
+        "additional_failures": 100,
+        "additional_failures_among_preset_pass": 80,
         "baselines": [
-          {
-            "version": "v0.44.0",
-            "preset_all_pass": 783,
-            "valid_tasks": 1012
-          },
           {
             "version": "v0.45.0",
             "preset_all_pass": 835,
+            "valid_tasks": 1012
+          },
+          {
+            "version": "v0.46.0",
+            "preset_all_pass": 846,
+            "valid_tasks": 1012
+          },
+          {
+            "version": "v0.47.0-candidate",
+            "preset_all_pass": 829,
             "valid_tasks": 1012
           }
         ]

@@ -9,7 +9,7 @@
     <text x="678" y="72" font-size="26" font-weight="600" fill="#9BF2C8" text-anchor="end">中文产品经理 Skill</text>
     <text x="42" y="143" font-size="30" font-weight="600" fill="#F8FFFB" text-anchor="start">评审需求，写 PRD，验收交付</text>
     <path stroke="#F9C26D" stroke-width="6" d="M42 174h80"/>
-    <text x="678" y="142" text-anchor="end" font-size="26" font-weight="650" fill="#F9C26D">v0.46.0 正式版</text>
+    <text x="678" y="142" text-anchor="end" font-size="26" font-weight="650" fill="#F9C26D">v0.47.0 正式版</text>
     <path transform="translate(41 214) scale(1.6)" d="M16 16l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M8 11l2 2 4-4" stroke="#00654E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
     <text x="101" y="223" font-size="32" font-weight="700" fill="#102F29">评审现状</text>
     <text x="101" y="265" font-size="25" font-weight="500" fill="#39564F">定位问题与影响</text>
