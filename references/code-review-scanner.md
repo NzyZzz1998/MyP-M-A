@@ -21,7 +21,7 @@
 
 ### 1. MyP-M-A 先锁定对象
 
-在调用扫描器前确认：
+调用前先锁评审基线，写明已核与待核项。缺材料时只给核验办法，不把计划当作已执行：
 
 - 仓库路径、产品线、分支/HEAD、dirty 状态；
 - 评审模式：workspace、单 commit、`base..head`/tag 区间或指定文件；
@@ -80,7 +80,7 @@ ocr review --from <base> --to <head> --audience agent --format json `
 
 ### 6. 统一输出，不复制两套报告
 
-对用户给一张 MyP-M-A 主发现表，注明 `OCR independent`、`OCR delegation`、code-review 轴或其他来源。实施评审的核证栏保留「已有测试及覆盖缺口、定向用例或最小复现的输入和预期、实际结果或未测原因」；只给计划、工具不可用或暂无发现时也交代怎样验证这条路径。双审分别保存原报告，再核证、去重并解释分歧。另附最小调用记录：
+对用户给一份主报告，注明 `OCR independent`、`OCR delegation`、code-review 轴或其他来源。无论走本地、双审还是降级，先说明主审会用哪些现有测试和最小复现核证，再按下表注明工具覆盖。缺仓库只能写计划时也保留这两部分。不要把已降级不用的工具输出列为结案前提。双审保留原报告，核证、去重并解释分歧：
 
 | 能力/模式 | 评审范围 | reviewed/skipped/failed | 发现去重 | 限制/降级 |
 | --- | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ ocr review --from <base> --to <head> --audience agent --format json `
 ## 降级与停止
 
 - OCR 不存在：使用本地 git diff、`rg`、语言检查器和定向测试，说明未使用外部扫描层。
-- OCR 无 LLM/API 或代码禁止外发：切换 Delegation Mode，不要求用户为了本轮安装或配置远端服务。
+- OCR 无 LLM/API 或代码禁止外发：切换 Delegation Mode，不可用再退回本地核验，不要求配置远端服务。
 - OCR 只有部分文件完成：保留有效 finding，未完成范围写待验证；不要无界重试。
 - scanner finding 缺少可达性或证据：降级为待确认或驳回，不为凑数量保留。
 - 工具要求修改代码、远端评论、PR 或发布：停在只读报告；写操作另行取得授权。
