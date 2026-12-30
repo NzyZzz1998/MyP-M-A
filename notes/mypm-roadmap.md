@@ -23,7 +23,7 @@ MyP-M-A 是面向团队协作与 Vibe Coding 的通用中文产品经理助理�
 历史稳定基线：**v0.45.0 Stable（`v0.45.0`）。** R13 为正式版，R10 为预览基线（当时的 `test` / `v0.45.0-preview`）；R11 先核对授权与指标，R12、R13 聚焦评审。R13 全过 841 / 1,012，比统一口径重评与补测后的 R10 多 21 份，评审贡献 18 份。已知问题保留，后续结合真实案例复核建议被误作已定要求、验收条件重叠和缺少复现证据的问题。见[版本决定](v0.45-product-engineering.md)、[评测历史](evaluation-history.md)与[跟踪项](skill-improvement-backlog.md)。
 
 按配置顺序 A～D，R13 稳定集逐项通过 847/883、869/883、871/883、869/883；挑战集逐项通过 341/376、344/376、349/376、346/376。配置与整题统计分列在评测历史。
-<!-- project-status: version=0.47.0; state=local-committed -->
+<!-- project-status: version=0.47.0; state=remote-synced -->
 
 ### 后续规划：通用产品经理的六项能力
 

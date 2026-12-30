@@ -2,12 +2,12 @@
   "schema_version": 1,
   "skill_version": "0.47.0",
   "kind": "release-evidence-index",
-  "release_state": "local-committed",
+  "release_state": "remote-synced",
   "publication": {
     "date": "2026-12-31",
     "branch": "main",
-    "release_content_commit": null,
-    "tag": null,
+    "release_content_commit": "0592351043dad3b91686bff855a6c3235109b150",
+    "tag": "v0.47.0",
     "github_release_created": false
   },
   "decision": "notes/v0.47-stable-decision.md",

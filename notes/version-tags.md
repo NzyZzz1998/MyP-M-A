@@ -36,6 +36,9 @@
 | `v0.44.0` | `e6715c2` | Stable 快照 | [维护记录](v0.44-field-maintenance.md)；v0.45.0 稳定版的回退基线 |
 | `v0.45.0-preview` | `3558132` | 预览快照 | `test` 发布时的版本；[预览版原始结果](https://github.com/NzyZzz1998/MyP-M-A/tree/v0.45.0-preview#本版验证) |
 | `v0.45.0` | `v0.45.0^{commit}` | Stable 快照 | 正式版内容 `68d10f8`，标签含发布记录；[版本决定](v0.45-product-engineering.md) |
+| `v0.47.0` | `v0.47.0^{commit}` | Stable 快照 | 正式版内容 `0592351`，标签含发布记录；[版本决定](v0.47-stable-decision.md) |
+
+v0.46.0 正式基线为 [6c0a78a](https://github.com/NzyZzz1998/MyP-M-A/tree/6c0a78a2535ac7c2dd71d4cdf538b72565213b4c)，未单独打标。
 
 ## 历史资料索引
 
